@@ -43,6 +43,7 @@ Thumbs.db
 # ---------------------------------------------------------------------------
 .claude/settings.local.json
 .codex/
+.agents/skills/
 .unlazy/
 *.session.json
 
@@ -115,3 +116,7 @@ dev/archives
 /dev/evidence/fresh-worker/
 /dev/evidence/vnext/
 /dev/release/r23/
+
+# Local workspace skill & scratch directories
+gpt-6-1-terra/
+drawing-to-3d/
