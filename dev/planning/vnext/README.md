@@ -37,7 +37,7 @@ Historical records may describe a state that was true at the time they closed. T
 ## Current work
 
 [GitHub Release v1.7.0](https://github.com/ictseoyoungmin/img2drawing/releases/tag/v1.7.0)
-is selected for publication after successful main CI. See the [release notes](../../../docs/releases/v1.7.0.md)
+is the latest published stable version. See the [release notes](../../../docs/releases/v1.7.0.md)
 and [release status](STATUS.md).
 
 The [v1.7.0 development plan](V17_DRAWING_QUALITY_PLAN.md) focuses on preserving
