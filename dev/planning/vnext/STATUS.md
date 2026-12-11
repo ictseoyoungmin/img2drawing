@@ -9,7 +9,7 @@ PREVIOUS TAG:       v1.5.1 · 566a3ca404b453920852d1e3919faaa8476e04fb
 CURRENT SOURCE:     1.7.0.dev0
 CURRENT RENDERER:   img2drawing-pencil/11 default · normalized graphite v1/v2/v3 and opt-in mixed-media v1/v2/v3
 RENDERER POLICY:    one engine · immutable per-session material contracts · no automatic migration or v12
-CURRENT WORK:      v1.7.0 · drawing quality development and evaluation
+CURRENT WORK:       v1.7.0 · quality promotion on hold after paired evaluation
 S01 DESIGN:         CLOSED · historical v11 quality-control design
 S02 INSTRUCTIONS:   CLOSED · historical anti-normalization implementation; further proof was user-accepted
 S03 CAMPAIGN:      PASS / USER_ACCEPTED · class runs remain NOT_RUN; historical gate, not v1.4 comparison
@@ -37,9 +37,15 @@ Authority is intentionally split by purpose:
 
 `ROADMAP.md` may explain why a state exists, but it must not silently override this file's current-state label. If the two diverge, update them in the same bounded documentation slice; do not create a second current-state truth.
 
-## v1.7.0 development
+## v1.7.0 development · quality promotion on hold
 
 See the [design](V17_DRAWING_QUALITY_PLAN.md) and [evaluation protocol](V17_DRAWING_EVALUATION.md).
+The [paired study](../../benchmarks/drawing_quality/STUDY_1_7_0_DEV0.md)
+recorded zero wins, one tie and three losses for 1.7.0.dev0. All eight attempts
+met their budgets. No confirmed critical defect was recorded. The candidate
+missed the predeclared visual threshold. Keep the stable README and tag.
+Retain the observed sessions for diagnosis and use fresh cases to test a successor.
+
 The opt-in comparison accepts prepared receipts. Signed separation stays in the
 development harness. The [development target](../../release/development/v1.7.0.dev0.json)
 does not authorize publication. v1.6.0 remains the stable release.

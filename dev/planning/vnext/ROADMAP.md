@@ -3,9 +3,12 @@
 Updated: 2026-12-11
 Workflow: Bottleneck · one highest-impact open problem at a time
 
-The [v1.7.0 drawing quality plan](V17_DRAWING_QUALITY_PLAN.md) starts with
-open calibration, then tests contact and mixed edit review before freezing the
-[held-out evaluation](V17_DRAWING_EVALUATION.md). Keep release promotion separate.
+The [v1.7.0 drawing quality plan](V17_DRAWING_QUALITY_PLAN.md) and the
+[held-out protocol](V17_DRAWING_EVALUATION.md) led to a
+[matched study](../../benchmarks/drawing_quality/STUDY_1_7_0_DEV0.md).
+Hold promotion. Prioritize relaxed lid coverage, broad pencil value control,
+soft fold edges and foot contact. Check corrections on exposed cases, then
+reserve new subjects and freeze a new candidate before any confirmatory run.
 See [STATUS.md](STATUS.md) for progress.
 
 The [v1.6.0 drawing review](V16_DRAWING_REVIEW.md) release is published.

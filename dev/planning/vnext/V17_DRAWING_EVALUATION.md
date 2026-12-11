@@ -4,8 +4,9 @@ Proposed before candidate development · 2026-12-11 · [Design](V17_DRAWING_QUAL
 
 **Question.** Under equal conditions, does the candidate better preserve the intended
 form, contact and material at the final page size? Judge finished work independently
-from checking reproducibility. All proposed held-out runs and verdicts are **NOT_RUN**.
-The quantities below are planning budgets to verify in calibration.
+from checking reproducibility. At design time all held-out runs and verdicts were **NOT_RUN**.
+The [subsequent results](../../benchmarks/drawing_quality/STUDY_1_7_0_DEV0.md)
+record the decision under the original budgets and rule below.
 
 ## 1. Separate the evidence sets
 
