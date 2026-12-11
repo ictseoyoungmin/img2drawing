@@ -31,6 +31,7 @@ from .model import (
     Size,
 )
 from .sheet import InspectionSheet
+from .preview import DrawingPreview
 from .tonal import inspect_tonal_interval
 from .tonal_patches import TonalPatch, compare_tonal_patches, inspect_tonal_patches
 from .contact_overlap import inspect_contact_overlap
@@ -59,6 +60,7 @@ __all__ = [
     "Grid",
     "GridMeasurement",
     "InspectionSheet",
+    "DrawingPreview",
     "Measurement",
     "PixelSample",
     "PlumbLine",

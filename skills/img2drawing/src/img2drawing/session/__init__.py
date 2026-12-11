@@ -12,6 +12,7 @@ from ..timelapse import REPLAY_EXPORT_SCHEMA, ReplayExport
 from .completion import FINISH_RECORD_SCHEMA, FinishRecord
 from .correction import CorrectionRecord, ResidualRecord
 from .drawing_session import DrawingSession
+from .fork import fork_session
 from .editing import (
     AUTHORED_ELEMENT_SCHEMA,
     AUTHORING_SUMMARY_SCHEMA,
@@ -76,6 +77,7 @@ __all__ = [
     "CorrectionRecord",
     "DrawingIntent",
     "DrawingSession",
+    "fork_session",
     "EvidencePolicy",
     "EvidenceReadRecord",
     "EvidenceTelemetry",

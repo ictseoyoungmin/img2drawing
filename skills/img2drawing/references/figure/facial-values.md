@@ -29,6 +29,12 @@ Avoid repeated equal-width bands, opaque cheek ovals and outlines around shadows
 TonalPatch / TonalAreaPlan and prospective edit inspection when the location of the residual is clear.
 Reject a candidate if local continuity improves but the smile, facial width or edge ownership worsens.
 
+In high-contrast ink, first look for the point where a shadow edge dissolves into skin.
+Keep its clearest segment and let paper carry the softer turn. A shadow cast by hair may
+sharpen near a lid and fade over the cheek. Check that the light interval between the marks
+still reads at final size. Shorten or remove a weak accent if it joins the eyelid, extends
+the mouth opening or invents a line across the nose.
+
 ## Scale of evidence
 
 Inspect the head crop from the actual current render at the same useful scale as the reference,

@@ -7,7 +7,7 @@ import pytest
 from PIL import Image
 
 from img2drawing import DrawingSession, RenderProfile
-from img2drawing.authoring import (ink_brush, g_pen, solid_ink, sample_ink_contour,
+from img2drawing.authoring import (ink_brush, g_pen, solid_ink, sample_ink_contour, sample_ink_shape,
     InkAction, InkElement, InkArea, InkPath, PenDefinition, apply_ink_actions,
     preview_ink_actions, read_pen_definition, current_ink_element,
     prepare_ink_transform, prepare_ink_group_transform, SemanticGroup,
@@ -110,6 +110,54 @@ def test_authored_cubic_contour_and_hole_clipping():
     assert decode_ink_mark(json.loads(json.dumps(mark.to_dict())))==mark
     with pytest.raises(ValueError,match="explicitly closed"):
         sample_ink_contour(controls[:-1]+((0,48),))
+
+
+@pytest.mark.parametrize("start,end", [(0, 12), (12, 0), (0, 0), (12, 12)])
+def test_ink_shape_joins_distinct_ends_and_preserves_exact_tips(start, end):
+    a = ((0, 0), (15, -5), (30, 0))
+    b = ((0, start), (8, 15), (24, 10), (30, end))
+    ring = sample_ink_shape(a, b, first_corners=(1,), second_corners=(1, 2), spacing=50)
+    assert ring[0] == ring[-1] == a[0]
+    assert ring[:len(a)] == a
+    seam = ring.index(b[-1])
+    assert ring[seam:seam + len(b)] == b[::-1]
+    assert len(ring) == len(set(a + b)) + 1
+    assert solid_ink(ring).outer == ring
+
+
+def test_ink_shape_curved_white_cut_survives_resume_and_replay(tmp_path):
+    s, oid, ref = session(tmp_path)
+    a = ((16, 60), (46, 32), (94, 44))
+    b = ((16, 60), (55, 56), (94, 44))
+    ring = sample_ink_shape(a, b, spacing=100)
+    assert ring == sample_ink_shape(a, b, spacing=100)
+    assert len(ring) > 5 and set(a + b) <= set(ring)
+    cut = solid_ink(ring, paint="white")
+    apply_ink_actions(s, [action(oid, "a", "base", solid_ink(rect(5, 5, 105, 80))),
+                          action(oid, "b", "cut", cut)])
+    resumed = DrawingSession.resume(s.checkpoint(), subject=ref)
+    assert current_ink_element(resumed, "cut").mark == cut
+    before = pix(s, tmp_path / "before.png")
+    assert before[44, 50, 0] == 255 and before[23, 50, 0] == 0
+    replay = resumed.export_timelapse(tmp_path / "replay", backend="canonical")
+    with Image.open(replay.final_path) as im:
+        assert np.array_equal(before, np.asarray(im.convert("RGBA")))
+
+
+@pytest.mark.parametrize("other,opts", [
+    ([(0, 6), (14, -5)], {}),  # crossing
+    ([(0, 6), (5, 0), (14, 8)], {}),  # interior contact
+    ([(0, 0), (14, 0)], {}),  # coincident
+    ([(0, 1), (14, 1)], {"spacing": .02}),  # total ring exceeds 1024 points
+    ([(0, 1), (14, 1)], {"second_corners": (0,)}),
+    ([(0, 1), (14, 1)], {"first_corners": (1,)}),
+    ([(0, 1), (14, 1)], {"tolerance": float("nan")}),
+    ([(0, 1), (14, 1)], {"spacing": 0}),
+    ([(0, 1), (14, float("inf"))], {}),
+])
+def test_ink_shape_rejects_invalid_edges(other, opts):
+    with pytest.raises(ValueError):
+        sample_ink_shape([(0, 0), (14, 0)], other, **opts)
 
 
 @pytest.mark.parametrize("outer,holes",[
@@ -267,7 +315,7 @@ def test_brush_area_white_and_interleaved_graphite_replay(tmp_path):
 
 
 def test_s03_capability_discovery():
-    names=("ink_brush","solid_ink","sample_ink_contour","prepare_ink_transform",
+    names=("ink_brush","solid_ink","sample_ink_contour","sample_ink_shape","prepare_ink_transform",
            "prepare_ink_group_transform","current_ink_element")
     base=runtime_capabilities()
     mixed=runtime_capabilities(RenderProfile.mixed_media(120,96))

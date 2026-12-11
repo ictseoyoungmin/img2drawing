@@ -24,7 +24,7 @@ Paths here are relative to `references/`; `SKILL.md` uses the `references/...` p
 ## Observation
 
 - `observation/visual-observation.md` — open when: reading or re-reading geometry, projection, depth, overlap, or identity evidence; owns: evidence gathering and whole ↔ relation ↔ part observation.
-- `observation/measuring-boundaries.md` — open when: bounded measurements or ambiguous boundaries would help; owns: measurement limits and evidence-versus-inference boundary.
+- `observation/measuring-boundaries.md` — open when: bounded measurements or ambiguous boundaries would help; owns: measurement limits, open contour comparison, and evidence-versus-inference boundary.
 
 ## Construction
 
@@ -60,9 +60,9 @@ Open this branch only when geometry is justified and the remaining problem conce
 - `figure/facial-expression.md` — open when: expression differs despite feature placement; owns: linked facial deformation.
 - `figure/facial-values.md` — open when: skin planes or feature shadow edges read flat; owns: facial value and edge description.
 - `figure/torso-arms-hands.md` — open when: torso-to-arm or upper-body relations are limiting; owns: torso/arm relationship description.
-- `figure/hands-and-grip.md` — open when: hand projection, finger grouping, grip, or hand/prop contact is limiting; owns: hands and grip.
+- `figure/hands-and-grip.md` — open when: hand projection, finger grouping, joint overlap, grip, or hand/prop contact is limiting; owns: hands and grip.
 - `figure/legs-feet.md` — open when: lower-limb taper, transitions, foot orientation, footwear, stance, or grounding is limiting; owns: legs and feet.
-- `figure/clothing-folds.md` — open when: folds, tension, compression, drape, or clothing structure is limiting; owns: clothing-fold description.
+- `figure/clothing-folds.md` — open when: folds, drape, compression, or fabric beside hardware reads poorly; owns: clothing structure and fold description.
 
 ## Props and environment
 
@@ -88,5 +88,5 @@ Open this branch only when geometry is justified and the remaining problem conce
 
 - `api/public-surface.md` — open when: programmatic marks, edits, inspection, provenance, finish, or export must be performed; owns: supported worker-facing runtime operations.
 - `api/runtime-discovery.md` — open when: runtime capabilities must be inspected without private implementation; owns: public capability discovery and report-not-bypass behavior.
-- `api/mixed-media.md` — open when: authoring or correcting explicit ink paths, areas, or tones; owns: profile-scoped mixed-media API and executable example.
+- `api/mixed-media.md` — open when: authoring ink paths, paired edges for solid ink, holes, or tones; owns: profile-scoped mixed-media API and executable example.
 - `api/layers-and-exchange.md` — open when: organizing layers, transforming mixed selections, or delivering editable raster layers; owns: optional layer management, shared edits, cursor undo/redo and PNG/OpenRaster exchange.

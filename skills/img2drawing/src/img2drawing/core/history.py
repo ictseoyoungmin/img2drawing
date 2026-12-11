@@ -1,13 +1,15 @@
 from __future__ import annotations
 
+from contextlib import contextmanager
 from copy import deepcopy
-from dataclasses import asdict, dataclass
+from dataclasses import asdict, dataclass, replace
+import math
 from typing import Any, Sequence
 
 from .ir import Stroke, StrokeIR
 from .material import (INK_ACTION_SCHEMA, INK_ACTION_KINDS, MIXED_HISTORY_CONTRACT,
                        InkAction, InkElement)
-from .layers import (LAYER_ACTION_SCHEMA, LAYER_ACTION_KINDS, LayerAction,
+from .layers import (LAYER_ACTION_SCHEMA, LAYER_ACTION_KINDS, LayerAction, LayerDocument,
                      apply_layer_action as reduce_layer_action)
 from .stroke import shaped_pressure_profile
 from .tools import ToolState
@@ -329,6 +331,57 @@ def _document_after_element(document, item: CanvasAction):
     return document
 
 
+class _LayerRun:
+    """Buffer contiguous ordinary additions until a membership read.
+
+    Both replay reducers already reject duplicate and retired identities on
+    every add. Route and lock checks still happen before mutating an element.
+    Only the immutable tuple copies and document revalidation are coalesced.
+    """
+
+    def __init__(self):
+        self.base: LayerDocument | None = None
+        self.pending: dict[str, list[str]] = {}
+
+    def read(self):
+        if self.pending:
+            members = dict(self.base.members)
+            for lid, additions in self.pending.items():
+                members[lid] = (*members[lid], *additions)
+            self.base = replace(self.base, members=members)
+            self.pending.clear()
+        return self.base
+
+    def prepare(self, item):
+        payload = item.payload
+        if (self.base is not None and item.action in {"stroke.add", "ink.add"}
+                and "layer_insert_after" not in payload):
+            if "layer_id" not in payload:
+                raise ValueError("layered additions require an explicit recorded layer_id")
+            sid = (payload.get("element_id") if item.action == "ink.add"
+                   else (payload.get("stroke") or {}).get("stroke_id"))
+            return self.base._addition(sid, payload["layer_id"])
+        return _document_after_element(self.read(), item)
+
+    def commit(self, prepared):
+        if isinstance(prepared, tuple):
+            lid, sid = prepared
+            self.pending.setdefault(lid, []).append(sid)
+        else:
+            self.base = prepared
+
+
+def _mixed_path(stroke: Stroke) -> Stroke:
+    # StrokeIR.add drops paths that clean down to a single point. Reject those
+    # at decode time, before an indexed edit can advance past a broken record
+    # or a bad redo action can enter a resumed session.
+    points = stroke.points
+    if (len(points) < 2 or any(len(p) != 2 or not all(map(math.isfinite, p)) for p in points)
+            or all(p == points[0] for p in points)):
+        raise ValueError("mixed graphite requires two distinct finite xy points")
+    return stroke
+
+
 class MixedReplayState:
     """Strict shared reducer for mixed random and forward replay.
 
@@ -342,8 +395,12 @@ class MixedReplayState:
         self.seen: set[str] = set()
         self.action_ids: set[str] = set()
         self.count = 0
-        self.layer_document = None
+        self.layers = _LayerRun()
         self.seen_layer_ids: set[str] = set()
+
+    @property
+    def layer_document(self):
+        return self.layers.read()
 
     def _add(self, sid, element):
         if not isinstance(sid, str) or not sid.strip() or sid in self.seen:
@@ -372,10 +429,10 @@ class MixedReplayState:
     def _apply(self, item: CanvasAction, *, validate_recipe=False):
         kind, p = item.action, item.payload
         if kind in LAYER_ACTION_KINDS:
-            self.layer_document = _reduce_layer_record(self.layer_document, item,
+            self.layers.base = _reduce_layer_record(self.layer_document, item,
                 (self.state[sid] for sid in self.order), self.seen_layer_ids)
             return
-        next_document = _document_after_element(self.layer_document, item)
+        next_document = self.layers.prepare(item)
         if kind in INK_ACTION_KINDS:
             provenance = item.provenance
             fields = {"action_id", "observation_id", "source_observation", "reason"}
@@ -383,7 +440,7 @@ class MixedReplayState:
                     set(provenance) not in (fields,fields|{"pen_definition"})
                     or not isinstance(p, dict) or set(p) != (
                         {"element_id", "element", "layer_id"}
-                        if kind == "ink.add" and self.layer_document is not None else {"element_id", "element"})
+                        if kind == "ink.add" and self.layers.base is not None else {"element_id", "element"})
                     or item.tool_state is not None):
                 raise ValueError("invalid typed ink history record")
             ink = InkAction.from_dict({"schema": INK_ACTION_SCHEMA, "kind": kind,
@@ -405,15 +462,15 @@ class MixedReplayState:
                 else:
                     self._target(sid, InkElement)
                     self.state[sid] = element
-            self.layer_document = next_document
+            self.layers.commit(next_document)
             return
         if kind == "stroke.add":
-            stroke = _stroke_from_dict(p["stroke"], item.tool_state)
+            stroke = _mixed_path(_stroke_from_dict(p["stroke"], item.tool_state))
             self._add(stroke.stroke_id, stroke)
         elif kind == "stroke.replace":
             old_sid = str(p["stroke_id"])
             _require_editable_graphite(self._target(old_sid, Stroke))
-            stroke = _stroke_from_dict(p["stroke"], item.tool_state)
+            stroke = _mixed_path(_stroke_from_dict(p["stroke"], item.tool_state))
             sid = stroke.stroke_id
             if not isinstance(sid, str) or not sid.strip():
                 raise ValueError("invalid replacement stroke identity")
@@ -429,7 +486,7 @@ class MixedReplayState:
             old = self._target(sid, Stroke)
             _require_editable_graphite(old)
             if kind == "stroke.segment_replace":
-                self.state[sid] = _replay_segment_replace(old, item)
+                self.state[sid] = _mixed_path(_replay_segment_replace(old, item))
             elif kind == "stroke.segment_soft_lift":
                 self.state[sid] = _replay_segment_soft_lift(old, item)
             else:
@@ -446,7 +503,7 @@ class MixedReplayState:
             self.order.remove(sid)
         elif kind != "snapshot":
             raise unsupported_action_error(kind)
-        self.layer_document = next_document
+        self.layers.commit(next_document)
 
     def snapshot(self, width, height, metadata, cursor, *, legacy_inline_pressure=False):
         ir = StrokeIR(width, height, metadata={**metadata, "history_cursor": cursor},
@@ -464,6 +521,16 @@ class MixedReplayState:
         if self.layer_document is not None:
             self.layer_document.validate_elements(ir.element_order)
         return ir
+
+
+@dataclass
+class _BatchIndex:
+    """Derived lookups owned only by a locked, atomic sequence of mark edits."""
+
+    used: set[str]
+    strokes: dict[str, Stroke] | None = None
+    document: LayerDocument | None = None
+    replay: MixedReplayState | None = None
 
 
 class CanvasHistory:
@@ -489,6 +556,48 @@ class CanvasHistory:
         # A derived one-prefix cache, never persisted and never exposed as IR.
         self._mixed_cached = MixedReplayState() if media_contract is not None else None
         self._mixed_prefix: list[CanvasAction] = []
+        self._batch = None
+
+    @contextmanager
+    def _index_mark_batch(self, actions):
+        """Amortize lookups across a materialized, transaction-owned batch.
+
+        No public mutable log is trusted across calls. Legacy layered candidates
+        are validated as one complete prefix before the transaction can commit.
+        Keep the original incremental validation for all other action types.
+        """
+        if len(actions) < 2 or any(getattr(a, "kind", None) not in {
+                "draw_stroke", "erase_path", "replace_stroke", "delete_stroke",
+                "ink.add", "ink.replace", "ink.delete"} for a in actions):
+            yield
+            return
+        if self._batch is not None:
+            raise RuntimeError("nested mark batches are unsupported")
+        if self.media_contract == MIXED_HISTORY_CONTRACT:
+            replay = self._mixed_replay_at(self.cursor)
+            if replay is not self._mixed_cached:
+                # Unsealed low-level records must be rechecked on every access.
+                yield
+                return
+            batch = _BatchIndex(replay.seen, replay=replay)
+        else:
+            edits = any(a.kind in {"replace_stroke", "delete_stroke"} for a in actions)
+            ir = self.state_at() if edits or self.has_layer_actions else None
+            batch = _BatchIndex(self._seen_stroke_ids(),
+                                {s.stroke_id: s for s in ir.strokes} if edits else None,
+                                ir.layer_document if ir is not None else None)
+        self._batch = batch
+        try:
+            yield
+        finally:
+            self._batch = None
+        if batch.document is not None:
+            self.state_at()  # Validate locks, identities and routing on the complete batch.
+
+    def _seen_stroke_ids(self):
+        return {str(item.payload["stroke"]["stroke_id"])
+                for item in self.actions[:self.cursor]
+                if item.action in {"stroke.add", "stroke.replace"}}
 
     @property
     def has_layer_actions(self) -> bool:
@@ -504,13 +613,21 @@ class CanvasHistory:
         return self.state_at().layer_document
 
     def _addition_layer(self, layer_id, provenance=None):
-        document = self.layer_document
+        # Reading membership is necessary only for an anchored insertion.
+        metadata = (provenance or {}).get("metadata") or {}
+        if metadata.get("split_fragment") == "second":
+            document = self.layer_document
+        elif self.media_contract == MIXED_HISTORY_CONTRACT:
+            document = self._mixed_replay_at(self.cursor).layers.base
+        elif self._batch is not None:
+            document = self._batch.document
+        else:
+            document = self.layer_document
         if document is None:
             if layer_id is not None:
                 raise ValueError("element layer routing requires an enabled layer document")
             return None
         if layer_id is None:
-            metadata = (provenance or {}).get("metadata") or {}
             if metadata.get("split_fragment") == "second":
                 layer_id = document.layer_for(metadata.get("geometry_edited_from"))
             else:
@@ -581,7 +698,18 @@ class CanvasHistory:
             deepcopy(tool_state),
             deepcopy(provenance),
         )
-        if action.startswith("layer.") or self.has_layer_actions:
+        if self._batch is not None:
+            index = self._batch
+            if action in {"stroke.delete", "stroke.replace"} and index.strokes is not None:
+                index.strokes.pop(payload["stroke_id"])
+            if action in {"stroke.add", "stroke.replace"}:
+                sid = payload["stroke"]["stroke_id"]
+                index.used.add(str(sid))
+                if index.strokes is not None:
+                    stroke = _stroke_from_dict(payload["stroke"], tool_state).cleaned()
+                    if len(stroke.points) >= 2:
+                        index.strokes[sid] = stroke
+        elif action.startswith("layer.") or self.has_layer_actions:
             # Legacy histories keep their original representation. Opted-in
             # mutations validate the complete candidate prefix before changing
             # the log or discarding an existing redo tail.
@@ -596,9 +724,19 @@ class CanvasHistory:
         return item
 
     def _current_stroke(self, stroke_id: str) -> Stroke:
-        for stroke in self.state_at().strokes:
-            if stroke.stroke_id == stroke_id:
-                return stroke
+        if self.media_contract == MIXED_HISTORY_CONTRACT:
+            current = self._mixed_replay_at(self.cursor).state.get(stroke_id)
+            if isinstance(current, Stroke):
+                stroke = deepcopy(current).cleaned()
+                if len(stroke.points) >= 2:
+                    return stroke
+        elif self._batch is not None and self._batch.strokes is not None:
+            if stroke_id in self._batch.strokes:
+                return self._batch.strokes[stroke_id]
+        else:
+            for stroke in self.state_at().strokes:
+                if stroke.stroke_id == stroke_id:
+                    return stroke
         raise ValueError(f"missing stroke: {stroke_id}")
 
     @staticmethod
@@ -612,12 +750,12 @@ class CanvasHistory:
 
     def _stroke_identity(self, requested: str | None, *, replacing: str | None = None) -> tuple[str, int]:
         """Choose an unused ID and advance the hint only after a successful append."""
-        if self.media_contract == MIXED_HISTORY_CONTRACT:
+        if self._batch is not None:
+            used = self._batch.used
+        elif self.media_contract == MIXED_HISTORY_CONTRACT:
             used = self._mixed_replay_at(self.cursor).seen
         else:
-            used = {str(item.payload["stroke"]["stroke_id"])
-                    for item in self.actions[:self.cursor]
-                    if item.action in {"stroke.add", "stroke.replace"}}
+            used = self._seen_stroke_ids()
         number = self._next_id
         if requested:
             if requested != replacing and requested in used:
@@ -630,6 +768,9 @@ class CanvasHistory:
         return f"h{number:04d}", number + 1
 
     def _mixed_replay_at(self, limit: int, *, validate_recipes=False) -> MixedReplayState:
+        if self._batch is not None and self._batch.replay is not None:
+            if self._batch.replay.count == limit:
+                return self._batch.replay
         # Cache only owned immutable records. A low-level caller may replace or
         # reorder the public action list; identity comparison detects that even
         # when length/cursor stay the same. Unsealed records are never trusted.
@@ -882,7 +1023,7 @@ class CanvasHistory:
                 legacy_inline_pressure=self._legacy_inline_pressure)
         order: list[str] = []
         state: dict[str, Stroke] = {}
-        document = None
+        layers = _LayerRun()
         seen_layer_ids: set[str] = set()
         prefix = self.actions[:limit]
         layered_prefix = any(item.action.startswith("layer.") for item in prefix)
@@ -897,10 +1038,10 @@ class CanvasHistory:
                         raise ValueError("invalid or duplicate layered action identity")
                     seen_action_ids.add(aid)
             if item.action in LAYER_ACTION_KINDS:
-                document = _reduce_layer_record(document, item,
+                layers.base = _reduce_layer_record(layers.read(), item,
                     (state[sid] for sid in order if sid in state), seen_layer_ids)
                 continue
-            next_document = _document_after_element(document, item)
+            next_document = layers.prepare(item)
             if item.action == "stroke.add":
                 s = _stroke_from_dict(p["stroke"], item.tool_state)
                 sid = s.stroke_id
@@ -925,14 +1066,14 @@ class CanvasHistory:
                     if sid != old_sid and sid in seen_stroke_ids:
                         raise ValueError(f"duplicate layered replacement identity: {sid}")
                     seen_stroke_ids.add(sid)
-                if old_sid in state:
+                if sid != old_sid or old_sid not in state:
                     state.pop(old_sid, None)
-                if sid not in state:
-                    try:
-                        idx = order.index(old_sid)
-                        order[idx] = sid
-                    except ValueError:
-                        order.append(sid)
+                    if sid not in state:
+                        try:
+                            idx = order.index(old_sid)
+                            order[idx] = sid
+                        except ValueError:
+                            order.append(sid)
                 state[sid] = s
             elif item.action == "stroke.segment_replace":
                 sid = str(p["stroke_id"])
@@ -954,7 +1095,8 @@ class CanvasHistory:
                 pass
             else:
                 raise unsupported_action_error(item.action)
-            document = next_document
+            layers.commit(next_document)
+        document = layers.read()
         ir = StrokeIR(self.width, self.height, metadata={**self.metadata, "history_cursor": limit},
                       layer_document=document)
         if self._legacy_inline_pressure:

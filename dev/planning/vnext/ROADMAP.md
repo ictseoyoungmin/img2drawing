@@ -3,6 +3,10 @@
 Updated: 2026-12-11
 Workflow: Bottleneck · one highest-impact open problem at a time
 
+The [v1.6.0 drawing review](V16_DRAWING_REVIEW.md) release is selected for publication.
+It covers local inspection, large edits, expressive curves, explicit ink shapes and
+geometry review. Existing renderer identities, profiles and pixel evidence are preserved.
+
 The v1.5.1 maintenance release is published. It addresses persistence, layer editing,
 render budgets and verified export while preserving the v11 default.
 [Patch scope](../../../docs/releases/v1.5.1.md) · [Publication status](STATUS.md).

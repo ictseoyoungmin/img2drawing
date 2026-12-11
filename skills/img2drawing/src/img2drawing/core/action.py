@@ -268,8 +268,12 @@ class _DrawingTransaction:
         self.session = session
         self.label = None if label is None else str(label)
         self._sealed_snapshot = session.history._sealed_transaction_copy()
+        # CanvasHistory.to_dict() already detaches mutable payloads, provenance
+        # and metadata. Preserve the transient ID hint too, since a discarded
+        # redo branch may have consumed names absent from the serialized log.
         self._history_snapshot = (None if self._sealed_snapshot is not None
-                                  else deepcopy(session.history.to_dict()))
+                                  else session.history.to_dict())
+        self._next_id = session.history._next_id
         self._executed_snapshot = set(session.executed_action_ids)
         self._rolled_back = False
         self._committed = False
@@ -285,6 +289,7 @@ class _DrawingTransaction:
     def _restore(self) -> None:
         self.session.history = (self._sealed_snapshot if self._sealed_snapshot is not None
                                 else CanvasHistory.from_dict(deepcopy(self._history_snapshot)))
+        self.session.history._next_id = self._next_id
         self.session.executed_action_ids = set(self._executed_snapshot)
         self._rolled_back = True
         self._committed = False
@@ -443,6 +448,10 @@ class AgentDrawingSession:
         self, actions: Iterable[DrawingAction | InkAction | LayerAction | dict[str, Any]], *, label: str | None = None
     ) -> list[str | None]:
         with self.transaction(label=label):
+            if type(actions) in (list, tuple) and all(
+                    type(a) in (DrawingAction, InkAction) for a in actions):
+                with self.history._index_mark_batch(actions):
+                    return self.execute_many(actions)
             return self.execute_many(actions)
 
     def current_ir(self) -> StrokeIR:

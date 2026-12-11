@@ -4,6 +4,8 @@
   public ``DrawingSession.draw`` kwargs with recorded markmaking provenance.
 - ``retune_stroke`` / ``retune_strokes``: change material while preserving authored geometry.
 - ``sample_catmull_rom``: deterministic smooth sampling for an observed smooth interval.
+- ``sample_pressure_curve``: preserve anchors, hard corners and pressure changes on one path.
+- ``sample_ink_shape``: close two explicitly authored edges into one solid ink contour.
 - ``observe_pose`` / ``author_initial_construct`` / ``inspect_initial_construct``: the
   observed first-construction facade (also exported from the package root).
 
@@ -19,7 +21,7 @@ from .element_edits import (ElementEditProposal, prepare_element_edits,
 from .ink_edits import (apply_ink_actions, preview_ink_actions, current_ink_element,
     prepare_ink_transform, prepare_ink_group_transform)
 from .ink_pen import PenDefinition, g_pen, fineliner, ink_brush, read_pen_definition
-from .ink_area import solid_ink, sample_ink_contour
+from .ink_area import solid_ink, sample_ink_contour, sample_ink_shape
 from .screentone import Screentone, ToneGradient, dot_screentone
 from .construction import (
     CONSTRUCTION_PHASES,
@@ -38,6 +40,7 @@ from .sampling import resample_polyline, sample_cubic_bezier, pressure_along_pat
 from .stroke_edits import StrokeEdit, transform_strokes, apply_stroke_edits, preview_stroke_edits
 from .semantic_groups import SemanticGroup, record_semantic_groups, inspect_semantic_groups, review_semantic_group, prepare_group_transform, retire_group_guides
 from .curves import sample_catmull_rom
+from .pressure_curve import sample_pressure_curve
 from .markmaking import (
     MARKMAKING_SCHEMA,
     MATERIAL_POLICIES,
@@ -64,7 +67,7 @@ __all__ = [
     "preview_element_edits", "apply_element_edits",
     "InkAction", "InkElement", "InkPath", "InkArea", "StyledInkPath", "apply_ink_actions", "preview_ink_actions",
     "PenDefinition", "g_pen", "fineliner", "ink_brush", "read_pen_definition",
-    "solid_ink", "sample_ink_contour", "current_ink_element",
+    "solid_ink", "sample_ink_contour", "sample_ink_shape", "current_ink_element",
     "prepare_ink_transform", "prepare_ink_group_transform",
     "Screentone", "ToneGradient", "dot_screentone",
     "ContactWidthProfile",
@@ -120,4 +123,5 @@ __all__ = [
     "retune_stroke",
     "retune_strokes",
     "sample_catmull_rom",
+    "sample_pressure_curve",
 ]

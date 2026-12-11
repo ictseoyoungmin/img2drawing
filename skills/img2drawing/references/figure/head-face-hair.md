@@ -73,6 +73,11 @@ or fine strand is a subordinate material accent, not the construction of a clump
 whole head with major values alone before accepting such accents; if separate overlapping
 volumes do not read, retire the obstructing marks and correct the parent clump geometry/value.
 
+At a crossing, follow the shadow cast by the upper lock onto the lower one. Its width may
+change as the gap opens. If light returns on the far side of the lower lock, compare that
+reflected light with the exposed crown. In ink, a short break in the dark edge may suffice.
+Check the reduced head for a false white seam that splits one lock in two.
+
 Do not fill the head with parallel strand lines. If removing the strand accents destroys the hair
 read, the mass/clump solution was never closed. Delete or retire the strand field and reopen the
 outer mass/parting/clump relation.

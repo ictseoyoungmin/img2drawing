@@ -107,6 +107,27 @@ def _action_id(history: Any, requested: str | None, used_ids=()) -> str:
     return f"vnext-{number:06d}"
 
 
+def _batch_action_ids(agent, pending):
+    """Walk generated names once, reserving only actions already authored.
+
+    Starting at the retained log length preserves numbering across an undo
+    branch. Explicit IDs in the batch are normalized by the action builder.
+    """
+    number = len(agent.history.actions) + 1
+    used = set()
+    checked = 0
+    while True:
+        while checked < len(pending):
+            used.add(pending[checked].action_id)
+            checked += 1
+        number = max(number, len(agent.history.actions) + 1)
+        while (f"vnext-{number:06d}" in used
+               or f"vnext-{number:06d}" in agent.executed_action_ids):
+            number += 1
+        yield f"vnext-{number:06d}"
+        number += 1
+
+
 def _tool_payload(tool: str | Mapping[str, Any], grade: str | None, overrides: Mapping[str, Any] | None) -> dict[str, Any]:
     """Merge per-call modifiers onto a resolved tool rather than discarding its material."""
     if isinstance(tool, Mapping):
@@ -401,7 +422,7 @@ class DrawingSession:
         canvas = payload.get("canvas") or {}
         agent_payload = {
             "schema": "img2drawing.agent_drawing_session.v1",
-            "history": deepcopy(payload["history"]),
+            "history": payload["history"],  # Detached by AgentDrawingSession.from_dict.
             "executed_action_ids": list(payload.get("executed_action_ids", ())),
         }
         agent = AgentDrawingSession.from_dict(agent_payload)
@@ -514,11 +535,16 @@ class DrawingSession:
 
     @staticmethod
     def _stage_free_projection(ir: StrokeIR) -> StrokeIR:
-        projection = deepcopy(ir)
-        for stroke in projection.strokes:
+        # The history snapshot owns its strokes and lists. Nested metadata
+        # and the immutable document/ink values can still share their backing
+        # objects with the reducer. Detach those before exposing the snapshot.
+        ir.metadata = deepcopy(ir.metadata)
+        ir.layer_document = deepcopy(ir.layer_document)
+        ir.ink_elements = deepcopy(ir.ink_elements)
+        for stroke in ir.strokes:
             # The legacy stage slot is compatibility provenance, not session state.
             stroke.stage = None
-        return projection
+        return ir
 
     def _snapshot(self) -> StrokeIR:
         return self._stage_free_projection(self._agent.current_ir())
@@ -1233,7 +1259,8 @@ class DrawingSession:
         out_dir: str | Path,
         *,
         mode: str = "every_n",
-        every_n: int = 4,
+        every_n: int | None = None,
+        target_frames: int | None = None,
         backend: str = "auto",
         fps: int = 12,
         materialize_frames: bool = False,
@@ -1245,6 +1272,8 @@ class DrawingSession:
     ) -> ReplayExport:
         """Export action 0 → latest as ``timelapse.gif`` with a replay manifest.
 
+        Sample every four actions by default. For evenly spaced cursors, use
+        ``mode="frame_count", target_frames=N`` with no fixed interval.
         The exact incremental backend is used when eligible and ffmpeg is available;
         otherwise every frame is rendered canonically. Either way the last frame must match
         an independently rendered ``canonical_final.png``.
@@ -1258,6 +1287,7 @@ class DrawingSession:
                 session_id=self.session_id,
                 mode=mode,
                 every_n=every_n,
+                target_frames=target_frames,
                 backend=backend,
                 fps=fps,
                 materialize_frames=materialize_frames,
@@ -1315,8 +1345,9 @@ class DrawingSession:
                     item.validate()
                     validate_mixed_stroke(_stroke_from_action(item))
             with self._agent.transaction(label="vnext-mutation"):
-                results = [self._agent.execute(item, layer_id=route)
-                           for item, route in zip(actions, routes)]
+                with self._agent.history._index_mark_batch(actions):
+                    results = [self._agent.execute(item, layer_id=route)
+                               for item, route in zip(actions, routes)]
                 if self._agent.history.has_layer_actions:
                     from ..render.document import validate_document_work
                     validate_document_work(self._agent.current_ir(), self._require_render_profile())
@@ -1436,6 +1467,7 @@ class DrawingSession:
     def draw_many(self, strokes: Iterable[Any], **defaults: Any) -> list[str | None]:
         actions: list[DrawingAction] = []
         routes: list[str | None] = []
+        ids = _batch_action_ids(self._agent, actions)
         for item in strokes:
             values = dict(defaults)
             if isinstance(item, Mapping):
@@ -1444,8 +1476,7 @@ class DrawingSession:
             else:
                 points = item
             if values.get("action_id") is None:
-                values["action_id"] = _action_id(self._agent.history, None,
-                    self._agent.executed_action_ids | {a.action_id for a in actions})
+                values["action_id"] = next(ids)
             routes.append(values.pop("layer_id", None))
             actions.append(self._draw_action(points, **values))
         return list(self._commit(actions, layer_ids=routes))

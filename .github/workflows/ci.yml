@@ -80,4 +80,6 @@ jobs:
         run: >-
           python -m pytest -q dev/tests/test_ink_fast_replay.py dev/tests/test_timelapse.py
           dev/tests/test_v11_render_golden.py dev/tests/test_timelapse_estimate.py
-          dev/tests/test_v151_*.py
+          dev/tests/test_v151_*.py dev/tests/test_drawing_preview.py
+          dev/tests/test_contour_comparison.py dev/tests/test_authoring_scale.py
+          dev/tests/test_pressure_curve.py dev/tests/test_session_fork.py
