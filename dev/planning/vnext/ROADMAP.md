@@ -7,9 +7,11 @@ The [v1.7.0 drawing quality plan](V17_DRAWING_QUALITY_PLAN.md) and the
 [held-out protocol](V17_DRAWING_EVALUATION.md) led to a
 [matched study](../../benchmarks/drawing_quality/STUDY_1_7_0_DEV0.md).
 A [second study](../../benchmarks/drawing_quality/ROUND_2.md) also missed the
-threshold. Keep the release on hold. Check how a broad cheek highlight and a
-continuous hair accent erase the turn and braid overlaps. Review supporting
-fingers as part of the grip, then evaluate any new candidate on fresh subjects.
+threshold. The [third study](../../benchmarks/drawing_quality/ROUND_3.md)
+passed the scoped drawing and reproducibility checks. Review the dev2
+changes for release. Preserve the evidence that the portrait tied, including
+the tradeoff between cheek modelling and light hair. If the drawing guidance
+or renderer changes again, use fresh subjects for any new confirmatory claim.
 See [STATUS.md](STATUS.md) for progress.
 
 The [v1.6.0 drawing review](V16_DRAWING_REVIEW.md) release is published.
