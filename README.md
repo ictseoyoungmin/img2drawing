@@ -23,7 +23,7 @@ The agent observes a subject, draws explicit strokes, inspects the canvas, and c
 <p align="center">
   <a href="docs/media/img2drawing-1.6.0.gif"><img src="docs/media/img2drawing-1.6.0.gif" width="640" alt="Ink drawing timelapse of a seated figure with windswept hair, a dark jacket and an articulated metal hand"></a>
   <br>
-  <sub><b>Ink study</b> · 1,538 drawing actions · 1195 × 1316</sub>
+  <sub><b>Ink study</b> · 1,538 drawing actions · 1195 × 1316 · <a href="docs/media/img2drawing-1.5.0.gif">Earlier pencil and ink studies</a></sub>
 </p>
 
 <table>
@@ -47,7 +47,7 @@ The agent observes a subject, draws explicit strokes, inspects the canvas, and c
 <table>
   <tr>
     <td width="50%" align="center" valign="top">
-      <a href="docs/media/img2drawing-1.5.0.gif"><img src="docs/media/img2drawing-1.5.0.gif" width="100%" alt="Pencil, croquis and manga ink timelapses"></a>
+      <a href="docs/media/img2drawing-1.5.0.gif"><img src="docs/media/img2drawing-1.5.0.gif" width="100%" alt="Three-panel timelapse: 01 GPT-6.2 (xhigh) pencil, 02 PENCIL CROQUIS GPT-6.2 (high), 03 MANGA INK GPT-6.2 (high)"></a>
       <br><sub><b>01</b> Pencil tonal study (GPT-6.2 xhigh) · <b>02</b> Pencil croquis (GPT-6.2 high) · <b>03</b> Manga ink (GPT-6.2 high)</sub>
     </td>
     <td width="50%" align="center" valign="top">

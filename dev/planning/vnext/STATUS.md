@@ -3,10 +3,9 @@
 Updated: 2026-12-12
 
 ```text
-PUBLISHED STABLE:   v1.6.0 · actual tag and four uploaded assets observed
-PUBLISHED TAG:      v1.6.0 · 5879292689b93ca51757e37227a2d1ccc38cb718
-PREVIOUS TAG:       v1.5.1 · 566a3ca404b453920852d1e3919faaa8476e04fb
-SELECTED RELEASE:   v1.7.0 · awaiting main CI and publication
+PUBLISHED STABLE:   v1.7.0 · tag and four uploaded assets verified
+PUBLISHED TAG:      v1.7.0 · 1829b1aea9f889e39ad972c3b75a7329c6504355
+PREVIOUS TAG:       v1.6.0 · 5879292689b93ca51757e37227a2d1ccc38cb718
 CURRENT SOURCE:     1.7.0
 CURRENT RENDERER:   img2drawing-pencil/11 default · normalized graphite v1/v2/v3 and opt-in mixed-media v1/v2/v3
 RENDERER POLICY:    one engine · immutable per-session material contracts · no automatic migration or v12
@@ -20,9 +19,9 @@ S05 REPLAY BOUNDARY: CLOSED by R1 · historical v9/v10 exact authority: img2draw
 GRAPH CLEANUP:      Slice A–E CLOSED; conditional mixed-media leaves are governed by the same graph checks
 PACKAGE VERSION:    1.7.0
 HISTORICAL REPLAY:  existing release tags/freezes remain immutable pixel authority
-MAIN RELEASE CI:    v1.6.0 · PASS · 48789654362
+MAIN RELEASE CI:    v1.7.0 · PASS · 48831288684
 PUBLISH WORKFLOW:   .github/workflows/publish-release.yml
-PUBLISH STATE:      v1.6.0 · published · 48790785167
+PUBLISH STATE:      v1.7.0 · published · 48831800643
 ```
 
 ## Authority contract
@@ -38,12 +37,25 @@ Authority is intentionally split by purpose:
 
 `ROADMAP.md` may explain why a state exists, but it must not silently override this file's current-state label. If the two diverge, update them in the same bounded documentation slice; do not create a second current-state truth.
 
-## Selected v1.7.0 release
+## Published v1.7.0 release
 
-The [manifest](../../release/publish/v1.7.0.json) selects the
-[contract](../../release/vnext/CONTRACT_FREEZE_V1_7_0.json) and
-[release notes](../../../docs/releases/v1.7.0.md) for publication after main CI.
-Verify the tag and all four downloads against the tested merge.
+- [PR #133](https://github.com/ictseoyoungmin/img2drawing/pull/133) merged as
+  [1829b1a](https://github.com/ictseoyoungmin/img2drawing/commit/1829b1aea9f889e39ad972c3b75a7329c6504355).
+  [Main CI](https://github.com/ictseoyoungmin/img2drawing/actions/runs/48831288684)
+  passed on the tagged merge.
+- [Publisher 48831800643](https://github.com/ictseoyoungmin/img2drawing/actions/runs/48831800643)
+  published [v1.7.0](https://github.com/ictseoyoungmin/img2drawing/releases/tag/v1.7.0)
+  on 2026-12-12 at 02:03:11 Asia/Seoul. See the [release notes](../../../docs/releases/v1.7.0.md)
+  and [runtime contract](../../release/vnext/CONTRACT_FREEZE_V1_7_0.json).
+- All four downloaded assets matched their SHA-256 digests. The skill ZIP and
+  source archive matched all 146 source files. The wheel matched all 87 runtime
+  files. The installed wheel reopened eight scored sessions and the post-review
+  portrait. Its 627-action render matched the selected proof.
+- The published wheel reproduced seven crops, three cursors and all 112
+  unbranded frames of the existing study in both dependency environments.
+  The README retains the earlier featured animation. The three new pairs
+  have references on the left and branded replays on the right. All 120
+  presentation frames carry the wordmark. The runtime adds none.
 
 ## v1.7.0 drawing studies
 
