@@ -83,3 +83,5 @@ jobs:
           dev/tests/test_v151_*.py dev/tests/test_drawing_preview.py
           dev/tests/test_contour_comparison.py dev/tests/test_authoring_scale.py
           dev/tests/test_pressure_curve.py dev/tests/test_session_fork.py
+          dev/tests/test_guarded_tonal.py dev/tests/test_drawing_quality.py
+          dev/tests/test_projected_separation.py

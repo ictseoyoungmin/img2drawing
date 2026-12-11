@@ -1,16 +1,14 @@
 # Facial values and edges
 
-Open when visible facial volumes are positioned correctly but the head still reads as a flat mask,
-outlined features, or disconnected shadow patches. This leaf owns facial value/edge description;
-[general value principles](../description/value-edge-and-graphite.md) remain the material authority.
+Open when the features sit correctly but the face still looks flat, the
+expression changes or the head seems to turn the wrong way.
 
-## Model the visible planes, not a diagram of anatomy
+## Model the visible planes
 
-Observe the broad light family, halftones and shadow families before choosing lines. Compare the
-forehead-to-orbit transition, brow shadow, eyelid planes, nose bridge and tip, cheek crest and side
-plane, muzzle, chin turn, and jaw-to-neck contact. Preserve differences between near and far sides.
-These are observation prompts, not fixed anatomical boundaries or a prescribed lighting setup.
-Where the actual reference is softly lit, do not invent hard plane breaks to demonstrate anatomy.
+Follow the light from forehead to orbit, across the nose and cheek and
+down to the chin. Where does it narrow, soften or disappear? Preserve the
+differences between near and far sides. Use broad, light deposits on soft
+turns and save short accents for the sharp edges you can see.
 
 Keep eye whites within the surrounding face value family rather than leaving two white cutouts.
 Read the dark upper lid and iris together, but do not darken the whole lower lid to name the eye.
@@ -19,21 +17,31 @@ one uninterrupted U-shaped nose-base outline. For the mouth, separate upper-lip 
 visible tooth plane, lower-lip light/halftone, and chin transition. Do not draw every tooth with a
 full dark outline or use an equally dark lower-lip contour as a second mouth opening.
 
-## Describe skin with restrained contact
+## Check the width of the cheek light
 
-Select explicit broad, light strokes for justified turning surfaces, and shorter precise accents
-only at visible occlusion/contact. Preserve the observed light planes by controlling overlap,
-pressure and opacity rather than drawing bright islands into a solid dark region. Recheck each
-transition against neighboring regions; a matched mean darkness can still hide a stripe or step.
-Avoid repeated equal-width bands, opaque cheek ovals and outlines around shadows. Use the existing
-TonalPatch / TonalAreaPlan and prospective edit inspection when the location of the residual is clear.
-Reject a candidate if local continuity improves but the smile, facial width or edge ownership worsens.
+In matching head crops, follow the skin from below the outer eye toward the
+nose. Compare how much of that span stays light and how much turns into
+halftone. Follow the turn up to the temple and down beside the mouth. If
+the cheek looks broader, check where the light spreads past the observed
+crest. A correct peak brightness can hide a misplaced transition.
 
-In high-contrast ink, first look for the point where a shadow edge dissolves into skin.
-Keep its clearest segment and let paper carry the softer turn. A shadow cast by hair may
-sharpen near a lid and fade over the cheek. Check that the light interval between the marks
-still reads at final size. Shorten or remove a weak accent if it joins the eyelid, extends
-the mouth opening or invents a line across the nose.
+If the light spreads too far, preview extending the side halftone gently
+onto the cheek. If a dark stripe cuts the light short, try easing the
+[overlapping pencil marks](../description/value-edge-and-graphite.md#compare-a-broad-pencil-family).
+Compare with the untouched head. Avoid outlining the light or hollowing
+the cheek. Check that the lower lid still meets the cheek at the same
+height and the mouth corner still turns the same way.
+
+## Separate the jaw edge from its shadow
+
+Follow the jaw toward the chin. Distinguish the silhouette against open
+space from the turn into shadow and any shadow cast onto the neck. Compare
+the width of the transition across the jaw where it is sharpest and again
+where the edge fades. If the chin looks cut out, hold the silhouette fixed
+and [compare local alternatives](../review/residual-correction.md#compare-local-alternatives).
+Try shortening the dark outline to the visible contact. If the shadow still
+ends abruptly, also taper the broad marks into the neck. Preserve a firm
+edge where the reference shows one. Check chin width and head tilt again.
 
 ## Scale of evidence
 

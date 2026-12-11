@@ -104,6 +104,108 @@ after preparation makes it stale. Preview leaves the session/checkpoint untouche
 is atomic: one invalid or locked member rejects the entire batch. To prepare other explicit
 mixed replacements/deletions, use `prepare_element_edits(session, typed_actions)`.
 
+## Compare tonal edits
+
+Try `inspect_tonal_proposals` when one edit could help one edge and hurt
+another. In this runnable swatch the cast shadow covers a light reserve on
+the left and stops short of the foot on the right. Shortening it recovers
+the light but leaves the foot floating. Check both ends in the previews.
+The example creates its own reference and needs no document layers.
+
+```python
+# mixed-tonal-comparison
+from pathlib import Path
+from tempfile import mkdtemp
+from img2drawing import DrawingIntent, DrawingSession, ReferenceAuthority, RenderProfile
+from img2drawing.authoring import (
+    StrokeEdit, apply_element_edits, apply_ink_actions, fineliner,
+    inspect_tonal_proposals, prepare_element_edits,
+)
+from img2drawing.inspection import TonalPatch
+
+out = Path(mkdtemp())
+profile = RenderProfile.mixed_media(96, 64, supersample=2, screentones=False)
+shade = ((8, 32), (24, 32), (40, 32))
+
+def cast(oid, left, right, kind):
+    return fineliner(((left, 32), (right, 32)), width=8, cap="butt").action(
+        action_id=f"cast-{left}-{right}", element_id="cast", kind=kind, observation_id=oid,
+        role="value", source_observation="cast at foot", reason="place shadow endpoints")
+
+def swatch(session, left, right):
+    oid = session.observe("A light separates graphite from the shadow at the foot")
+    session.draw(shade, stroke_id="shade", observation_id=oid,
+                 tool_overrides={"width": 8, "opacity": .7})
+    foot = fineliner(((84, 8), (84, 36)), width=8, cap="butt").action(
+        action_id="add-foot", element_id="foot", observation_id=oid,
+        role="contour", source_observation="vertical support", reason="fix contact at x=80")
+    apply_ink_actions(session, [foot, cast(oid, left, right, "ink.add")])
+
+ref = DrawingSession.create(
+    canvas=(96, 64), output_dir=out / "reference", render_profile=profile,
+    intent=DrawingIntent(reference_mode="imaginative", drawing_mode="free_draw"),
+    reference_authority=ReferenceAuthority.imaginative(("open light and grounded foot",)),
+)
+swatch(ref, 56, 80)
+ref.render_final(out / "reference.png")
+s = DrawingSession.create(subject=out / "reference.png", output_dir=out / "work",
+                          render_profile=profile)
+swatch(s, 38, 74)
+oid = s.observe("Shadow covers the light but misses the foot")
+cut = prepare_element_edits(s, [cast(oid, 56, 74, "ink.replace")])
+both = prepare_element_edits(s, [cast(oid, 56, 80, "ink.replace")])
+soft = StrokeEdit("shade", shade, material_overrides={"opacity": .2})
+patches = [TonalPatch(label, box, box) for label, box in (
+    ("shade", (24, 30, 32, 34)), ("light", (46, 30, 52, 34)),
+    ("cast", (64, 30, 72, 34)), ("contact", (75, 30, 79, 34)), ("foot", (82, 30, 86, 34)))]
+support = TonalPatch("support", (32, 20, 92, 44), (32, 20, 92, 44))
+report = inspect_tonal_proposals(
+    s, {"soften": {"edits": (soft,)}, "shorten": cut, "both": both}, {"turn": patches},
+    out / "alternatives", reason="keep the light and the contact", observation_id=oid,
+    review_patches=(support,),
+)
+assert s.drawing_state_hash() == report["base_state_hash"]
+print(report["comparison"]["image"], report["comparison"]["edit_order"])
+for name, item in report["proposals"].items():
+    print(name, item["image"])
+# Fixed test choice. In real work inspect the previews and keep the base if none helps.
+apply_element_edits(s, both)
+preview = report["proposals"]["both"]["preview"]
+assert s.render_final(out / "checked.png").pixel_sha256 == preview["pixel_sha256"]
+s.inspect(supersample=profile.supersample)
+```
+
+Use `chains=None` with `review_patches` for a visual comparison. This skips
+numeric patch chains and, without area plans, the blank-paper render. The
+existing conservative work limit still applies. When a sheet is requested,
+each proposal also reports `changes` with the output scale, `total` and
+`outside_details`. Each gives a changed pixel count and half-open bounds in
+output pixels, or null bounds for no change. This compares visible RGB on
+white and excludes the union of the selected canvas boxes from the outside
+count. Check the affected area by eye. Counts do not measure improvement.
+
+For an optional comparison sheet, pass a list or tuple of 1–4 distinctly
+labeled `TonalPatch` objects as `review_patches`. The `comparison` record
+maps the numbered columns and rows to `edit_order` and `detail_order`.
+Read the whole pages first, then the same detail across the reference,
+current marks and edits. Check fine edges in the full preview PNGs. The
+sheet includes the reference and needs the same privacy protections.
+
+The support crop shows both ends of the shadow together. Use smaller
+[matching patches](../description/value-edge-and-graphite.md#local-value-continuity)
+for the values inside each surface. Choose subject and canvas boxes
+independently when the views differ.
+
+In ink alone, omit the graphite option. For a cloth reserve beside hardware,
+compare trimming the white accent with removing it. Include the fold shadow
+and bevel in the same crop.
+
+Use a fresh comparison directory. Pass the prepared proposal directly under
+its name. Its actions keep their original observations. The comparison reason
+and observation explain the review. For a recorded residual, bind the actual
+correction to its original observation. Re-prepare after a drawing change.
+Only fresh inspection of committed marks can support a finish.
+
 ## Undo, redo, and retained evidence
 
 `session.undo(steps=1)` and `session.redo(steps=1)` move through action cursors and save

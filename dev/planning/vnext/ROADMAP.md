@@ -1,7 +1,18 @@
 # img2drawing roadmap
 
-Updated: 2026-12-11
+Updated: 2026-12-12
 Workflow: Bottleneck · one highest-impact open problem at a time
+
+The [v1.7.0 drawing quality plan](V17_DRAWING_QUALITY_PLAN.md) and the
+[held-out protocol](V17_DRAWING_EVALUATION.md) led to a
+[matched study](../../benchmarks/drawing_quality/STUDY_1_7_0_DEV0.md).
+A [second study](../../benchmarks/drawing_quality/ROUND_2.md) also missed the
+threshold. The [third study](../../benchmarks/drawing_quality/ROUND_3.md)
+passed the scoped drawing and reproducibility checks. The v1.7.0 manifest
+selects these changes for publication after main CI. Preserve the evidence that the portrait tied, including
+the tradeoff between cheek modelling and light hair. If the drawing guidance
+or renderer changes again, use fresh subjects for any new confirmatory claim.
+See [STATUS.md](STATUS.md) for progress.
 
 The [v1.6.0 drawing review](V16_DRAWING_REVIEW.md) release is published.
 It covers local inspection, large edits, expressive curves, explicit ink shapes and

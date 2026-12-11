@@ -1,8 +1,8 @@
 # Mixed-media public API
 
-For requested ink or mixed media, use the [public surface](public-surface.md) for sessions
-and [markmaking](../markmaking/mixed-media.md) for visual decisions. All marks share one
-history. Coordinates and widths use logical pixels.
+See [sessions](public-surface.md), [markmaking](../markmaking/mixed-media.md)
+and [ink and pencil alternatives](layers-and-exchange.md#compare-tonal-edits).
+All marks share one history. Coordinates and widths use logical pixels.
 
 ## Discover and select before authoring
 

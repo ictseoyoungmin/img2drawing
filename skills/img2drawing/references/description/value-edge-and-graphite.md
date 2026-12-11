@@ -1,7 +1,8 @@
 # Value, edge, and graphite
 
-Value and pencil material should reinforce structure rather than compensate for uncertain
-geometry.
+Read the whole at delivery size. Where does a plane turn too early, a
+contact disappear or separate forms merge? Locate the change against nearby
+anchors. Check the underlying contours before altering the light.
 
 ## Value
 
@@ -25,13 +26,10 @@ When value obscures shape, repair shape first, then rebuild the value region.
 
 ## Local value continuity
 
-An area-average value or total coverage cannot show whether a turning plane has acquired
-unobserved alternating bright and dark bands. When the whole-form read suggests this problem,
-select an ordered chain of small visible patches along the same observed plane or clump.
-Keep the correspondence explicit, including independently selected subject and canvas boxes.
-Compare the direction and magnitude of adjacent changes, not photographic brightness as an
-absolute drawing target. Keep a real highlight, shadow boundary, or occlusion if the subject
-supports it; do not force every chain to be smooth.
+An average can hide alternating bright and dark bands. Choose an ordered
+chain of small visible patches along the same plane or clump. Select
+corresponding subject and canvas boxes independently. Compare the direction
+and size of adjacent changes. Keep interior samples clear of outlines.
 
 ```python
 from img2drawing.inspection import TonalPatch, inspect_tonal_patches
@@ -52,52 +50,52 @@ comparisons use `compare_tonal_patches(subject, drawing, paper, patches, output_
 it explicitly reports unverified external image provenance. Neither function certifies a
 likeness, assigns a correction, authorizes pixel copying, or issues an artistic PASS.
 
-On a smooth observed plane, reopen invented ribbon-like marks instead of darkening the
-whole region to reach a mean. Rebuild the underlying value family with explicitly authored
-light, controlled deposits and preserve actual soft turns. Use selective stronger contact
-only where an observed boundary warrants it; render and reassess both the local chain and
-whole form. Route material defects through the existing markmaking residual path only if
-correctly placed explicit strokes still fail the intended contact.
-
 ## Inspect a turning value family in two directions
 
-When a broad turning surface reads flat or tubular, inspect an across-form patch chain at a
-representative visible section and a separate along-form chain through successive visible
-sections. Choose corresponding patches yourself; include a light-facing plane, turn and
-shadow only where actually visible, and distinguish a contact shadow at an overlap from a
-soft form turn. Do not force a symmetric or fixed number of bands. Use the existing
-`inspect_tonal_patches` separately on each chain at the same before/after cursors. Check
-relative value order and unexpected reversals in both directions; also inspect the boundary
-ownership and whole-form read at the requested output scale. A smooth single chain or a
-stronger highlight does not compensate for a missing turn or an invented overlap.
+Across the form, compare the width of the lit face, the transition and
+the shadow. Along the form, follow where the light widens, tapers or
+breaks. For example, a highlight can be the right width over a curl's
+crest and still run straight through the lock that covers it.
 
-If the wide dark family fails, preview retirement and replacement of that family with
-explicit strokes of controlled width, density and pressure. Reserve the larger light plane
-first; add a local lift only for an observed narrow residual light. Do not repair a flat
-volume by adding more bright marks to its center.
+Choose separate patch chains for the two directions. Inspect them at the
+same cursors. Use fixed corresponding boxes across previews so a moving
+edge cannot carry the samples with it. If an edge crosses a box, look
+at the crop to distinguish a shift in position from a change in value.
 
-## Recalibrate value when changing material contract
+### Choose a local correction
 
-When creating a session with the optional opacity-normalized profile, do not reuse a
-v11 shading recipe as a calibrated value target. Broad width alone does not determine
-value. Read a small actual stroke family, choose light/middle/dark relationships from
-visible form, then preview explicitly selected changes with the existing StrokeEdit
-batch (see `../markmaking/stroke-dynamics.md`). In a continuous plane, use gradual
-pressure approaches and departures and controlled overlapping deposits. Preserve real
-contact boundaries; do not stack stronger round-ended bands to raise an area mean.
-Compare a patch chain both to the original observation and to the previous render:
-reaching the right local mean while increasing false reversals is not closure.
-Reject an unhelpful preview and re-preview only the intended subset before committing.
-For bright thin hardware, preserve the visible interval during the surrounding value
-construction; broad along-path pressure troughs can make a dark plane into alternating
-cells, so they do not automatically express a narrow metallic highlight. Do not draw
-unseen hardware or manufacture white pixels with a separate raster path.
+- **Wrong width.** A light plane spreads too far even though its center
+  looks right. Preview moving the neighboring halftone toward the crest.
+  Leave the center alone and check where the transition begins and ends.
+- **Wrong weight.** A correctly placed turn reads as a hard stripe.
+  Compare easing the broad contacts with retiring redundant overlap.
+  Protect any short dark accent where the forms actually touch.
+- **Wrong continuity.** A bright path joins unrelated planes. Preview
+  removing the bridge. Compare with a replacement whose visible sections
+  end and resume at the observed crossings. Keep any true reflected light.
+
+Read the unchanged page and the alternatives together. A softer transition
+that hides the overlap still needs work. If the same error survives every
+version, recheck the position and ownership of the edge.
+
+## Keeping broad pencil marks light
+
+On default Pencil v11 a broad mark can stay dark even at very low opacity.
+Check a few actual contacts before extending them across a lit plane. If their
+cores merge, [compare a lighter family](#compare-a-broad-pencil-family) or
+retire excess overlap. Watch for gaps where the pressure falls away.
+
+For a **new session only**, consider the optional
+[opacity-normalized profile](../output/render-profile-and-replay.md#explicit-opacity-normalized-contact-profile)
+when light deposits need finer control. Calibrate again on its paper. Keep the
+requested style and the bound profile throughout editing, inspection and replay.
 
 ## Reserve narrow light intervals before rebuilding dark marks
 
 For a narrow light edge on a dark plane, explicitly decide which visible light interval
 belongs to the object, and where the surrounding graphite contacts must stop. Work in
-small reviewed value families rather than cutting broad pressure troughs at every detail.
+small reviewed value families. Broad pressure troughs around thin hardware can
+break a continuous plane into alternating cells.
 Wide rounded strokes across adjacent bays may produce isolated oval shadows; fine adjacent
 marks can retain a brighter seam but may introduce coarse repetitive texture. Neither is
 a universal material recipe. Use a local three-patch comparison (light center and the two
@@ -119,24 +117,120 @@ every endpoint. A bright highlight alone does not certify natural form.
 
 ### Compare explicit tonal alternatives without applying them
 
-Use `inspect_tonal_proposals` from `img2drawing.authoring` when two or more reviewed stroke
-edits compete. Supply named proposals (`edits`, `retire_ids`, `additions`, `erasures`), named
-ordered chains of `TonalPatch`, and optional explicit `TonalAreaPlan` objects. All alternatives
-share the same blank paper, canonical starting render and reference. The helper returns each
-preview's existing action digest/state/pixel binding, chain relations and area changes; it
-never commits or ranks the candidates. Example:
+For a referenced session, `img2drawing.authoring.inspect_tonal_proposals` compares
+each named alternative independently against the same paper, current drawing,
+reference and patch chains. Use stroke edit mappings (`edits`, `retire_ids`,
+`additions`, `erasures`) or a prepared `ElementEditProposal` per name. A single
+comparison can include both. See the [runnable mixed example](../api/layers-and-exchange.md#compare-tonal-edits).
+
+Use 1–4 alternatives, up to eight optional `TonalAreaPlan` objects and a
+fresh directory. Supply 1–8 chains for measurements. For a
+[visual comparison](../review/residual-correction.md#compare-local-alternatives)
+alone, pass `chains=None` with `review_patches`. Check the work estimate
+`(alternatives + 2) × width × height × (output_scale × supersample)²`
+against `max_pixel_work` (default 100,000,000).
+The helper returns preview images, receipts, chain relations and area changes
+without ranking or applying edits. A lighter patch could also mean white ink
+covered a mark. Check the actual action and visible boundary.
+
+For a side-by-side sheet, pass `review_patches` as a list or tuple
+of 1–4 distinctly labeled `TonalPatch` pairs. Use subject pixels and unscaled
+canvas coordinates. Let the detail boxes include neighboring forms while the
+measured patches stay inside each plane.
+
+Open `report["comparison"]["image"]`. Read the reference, unchanged page
+and previews across the top, then each detail row. Numbers follow `edit_order`
+and `detail_order` in the same record. If a broad stroke extends past the
+crop, use `report["proposals"][name]["changes"]["outside_details"]`
+to locate other changed pixels in the full output. Check those edges in
+the native PNGs. A count alone cannot tell whether a mark belongs there.
+The sheet includes the reference, so handle it with the same privacy as the subject.
+
+Compare the previews at page size. Keep the original if no option helps.
+For stroke mappings, apply the exact batch with the preview cursor, state
+and action digest guards. Include `edits=()` in a mapping with only
+retirements, additions or lifts so it also works with `apply_stroke_edits`.
+For prepared edits, pass the original proposal to `apply_element_edits`.
+Reinspect the full page after applying.
+
+### Compare a broad pencil family
+
+This runnable swatch makes its own reference. Two wide strokes overpower
+a short accent. Try reducing opacity alone, then compare a second preview
+with narrower contact and lighter pressure. In real work choose the marks,
+pressure samples and boxes from the observed form. Inspect all four columns
+before deciding whether to apply an edit.
 
 ```python
-report = inspect_tonal_proposals(session, {"gentle": {"edits": gentle_edits},
-    "rebuild": {"retire_ids": retired_ids, "additions": replacement_marks}},
-    {"across": across_patches, "along": along_patches}, "new-preview-dir",
-    reason=reason, observation_id=oid, plans=(plan,))
+# graphite-turn-comparison
+from pathlib import Path
+from tempfile import mkdtemp
+from img2drawing import DrawingIntent, DrawingSession, ReferenceAuthority, RenderProfile
+from img2drawing.authoring import StrokeEdit, apply_stroke_edits, inspect_tonal_proposals
+from img2drawing.inspection import TonalPatch
+
+out = Path(mkdtemp())
+profile = RenderProfile.canonical(96, 64)
+paths = {"turn": ((24, 9), (38, 21), (43, 32), (42, 41), (32, 54)),
+         "shade": ((40, 20), (44, 25), (46, 32), (45, 40), (41, 47))}
+
+def swatch(s, width, pressure, opacity):
+    oid = s.observe("Pale turn left of a short dark contact")
+    for name, points in paths.items():
+        s.draw(points, stroke_id=name, role="value", tool="continuous_pencil",
+               grade="4B", pressure=pressure, observation_id=oid,
+               tool_overrides={"width": width, "opacity": opacity})
+    s.draw(((63, 24), (66, 32), (64, 39)), stroke_id="contact", observation_id=oid,
+           pressure=(.6, .9, .6), tool="continuous_pencil", grade="4B",
+           tool_overrides={"width": 8, "opacity": .85})
+
+ref = DrawingSession.create(
+    canvas=(96, 64), output_dir=out / "ref", render_profile=profile,
+    intent=DrawingIntent(reference_mode="imaginative", drawing_mode="free_draw"),
+    reference_authority=ReferenceAuthority.imaginative(("A soft turn and a dark accent",)),
+)
+swatch(ref, 16, (.01, .17, .34, .15, .01), .008)
+ref.render_final(out / "ref.png")
+s = DrawingSession.create(subject=out / "ref.png", output_dir=out / "work",
+                          render_profile=profile)
+swatch(s, 22, (.1, .42, .76, .31, .09), .5)
+review = dict(reason="Lighten both marks and keep contact",
+              observation_id=s.observe("The turn is darker than the accent"))
+
+def family(pressure=None, **material):
+    edits = [StrokeEdit(name, s.current_stroke(name).points, pressure=pressure,
+                        material_overrides=material) for name in ("turn", "shade")]
+    return {"edits": edits}
+
+options = {"opacity": family(opacity=.008),
+           "release": family(pressure=(.01, .17, .34, .15, .01), width=16, opacity=.008)}
+patches = [TonalPatch(label, box, box) for label, box in (
+    ("paper", (18, 30, 24, 34)), ("turn", (41, 30, 44, 34)),
+    ("shade", (45, 30, 48, 34)), ("contact", (64, 30, 67, 34)))]
+detail = TonalPatch("overlap", (28, 18, 72, 48), (28, 18, 72, 48))
+report = inspect_tonal_proposals(s, options, {"across": patches}, out / "choices",
+                                 review_patches=(detail,), **review)
+print(report["comparison"]["image"], report["comparison"]["edit_order"])
+views = {"unchanged": report["baseline"]}
+views.update({name: item["chains"] for name, item in report["proposals"].items()})
+for name, chains in views.items():
+    print(name, [round(p["drawing"]["mean_darkness"], 3) for p in chains["across"]["patches"]])
+
+chosen = "release"  # Fixed for this swatch. Choose None to keep the current drawing.
+if chosen is not None:
+    preview = report["proposals"][chosen]["preview"]
+    apply_stroke_edits(s, **options[chosen], **review,
+                       expected_cursor=preview["base_cursor"],
+                       expected_state_hash=preview["base_state_hash"],
+                       expected_action_digest=preview["action_digest"])
+    checked = s.render_final(out / "after.png")
+    assert checked.pixel_sha256 == preview["pixel_sha256"]
+s.inspect(supersample=profile.supersample)
 ```
 
-Use 1–4 alternatives, 1–8 chains and at most eight area plans; adjust the explicit
-`max_pixel_work` budget only when warranted. A fresh directory is required. Compare actual
-preview images and evidence, then apply only the chosen exact batch with its base cursor,
-state and action digest. Measurements diagnose, not select artistic correctness.
+Here the opacity-only preview still competes with the accent. The second
+preview leaves a pale turn and preserves the dark contact. Check for an
+unwanted seam on the actual page even when the patch values look right.
 
 ## Strip inspection of repeated tonal bands
 

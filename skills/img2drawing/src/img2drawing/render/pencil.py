@@ -7,6 +7,7 @@ from pathlib import Path
 
 from PIL import Image
 
+from ..core.digest import sha256_obj
 from ..core.ir import Stroke, StrokeIR
 from .contact_profile import PencilContactProfile, load_pencil_contact_profile
 from .contract import CONTACT_WIDTH_CONTRACT, OPACITY_NORMALIZED_CONTRACT, PRESSURE_LIFT_CONTRACT, RENDERER_ID, RENDERER_VERSION, contract_for_identity, MIXED_MEDIA_CONTRACT, MIXED_RENDERER_VERSIONS
@@ -38,6 +39,19 @@ def prepare_stroke(stroke: Stroke, grade: str | None, profile: PencilContactProf
     return pencil_hand_dynamics(prepare_grade(stroke, grade), profile)
 
 
+def _graphite_patch(stroke, grade, profile, patch_cache, **kwargs):
+    """Reuse only the uncomposited deposit, including across a first ink addition."""
+    def build():
+        return build_patch(prepare_stroke(stroke, grade, profile), profile=profile, **kwargs)
+
+    if patch_cache is None:
+        return build()
+    # Same-ID edits can change any authored curve, seed input or nested tool
+    # field. Include the entire replay stroke *before* grade and hand dynamics.
+    key = ("graphite", profile, sha256_obj((vars(stroke), grade, kwargs)))
+    return patch_cache.get_or_build(key, build)
+
+
 def render_image(
     ir: StrokeIR,
     *,
@@ -50,6 +64,12 @@ def render_image(
 ) -> Image.Image:
     """Render ``ir`` and return the RGBA image at ``scale`` x canvas size."""
 
+    return _render_image(ir, background=background, scale=scale, supersample=supersample,
+                         graphite=graphite, grade=grade, renderer_version=renderer_version)
+
+
+def _render_image(ir, *, background, scale, supersample, graphite, renderer_version,
+                  grade=None, patch_cache=None):
     if getattr(ir, "layer_document", None) is not None:
         from .document import render_document_image
         return render_document_image(ir, background=background, scale=scale,
@@ -57,14 +77,15 @@ def render_image(
                                      grade=grade, renderer_version=renderer_version)
     with _render_working_image(ir, background=background, scale=scale,
                                supersample=supersample, graphite=graphite,
-                               grade=grade, renderer_version=renderer_version) as canvas:
+                               grade=grade, renderer_version=renderer_version,
+                               patch_cache=patch_cache) as canvas:
         return canvas.resize((int(ir.width * scale), int(ir.height * scale)),
                              Image.Resampling.LANCZOS)
 
 
 def _render_working_image(
     ir, *, background, scale, supersample, graphite, grade=None,
-    renderer_version=RENDERER_VERSION, ordered_elements=None, budget=None,
+    renderer_version=RENDERER_VERSION, ordered_elements=None, budget=None, patch_cache=None,
 ):
     """Render without resampling; document order never rewrites material fields.
 
@@ -77,7 +98,8 @@ def _render_working_image(
         return _render_mixed_working(ir, background=background, scale=scale,
                                      supersample=supersample, graphite=graphite,
                                      grade=grade, renderer_version=renderer_version,
-                                     ordered_elements=ordered_elements, budget=budget)
+                                     ordered_elements=ordered_elements, budget=budget,
+                                     patch_cache=patch_cache)
     if ir.media_contract is not None or ir.ink_elements or ir.element_order:
         raise ValueError("mixed history requires a mixed-media renderer")
     if int(scale) != scale or scale < 1:
@@ -107,10 +129,10 @@ def _render_working_image(
                     allow_pressure_lift=renderer_version in (PRESSURE_LIFT_CONTRACT.renderer_version, CONTACT_WIDTH_CONTRACT.renderer_version),
                 )
                 continue
-            bounds, layer = build_patch(
-                prepare_stroke(stroke, grade, profile),
+            bounds, layer = _graphite_patch(
+                stroke, grade, profile, patch_cache,
                 factor=factor, hi_size=hi_size, tooth=tooth, paper_scale=paper_scale,
-                paper_seed=paper_seed, graphite=graphite_rgb, profile=profile,
+                paper_seed=paper_seed, graphite=graphite_rgb,
             )
             with layer:
                 if budget is not None:

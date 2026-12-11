@@ -126,12 +126,18 @@ preview = preview_stroke_edits(session, [edit], preview_path,
 # Read the preview and choose whether to accept it. Re-preview any changed subset.
 apply_stroke_edits(session, [edit], reason=reason, observation_id=observation_id,
                    expected_cursor=preview["base_cursor"],
-                   expected_state_hash=preview["base_state_hash"])
+                   expected_state_hash=preview["base_state_hash"],
+                   expected_action_digest=preview["action_digest"])
 ```
 
 Use the same explicit edits and provenance for apply. A rejected preview changes no
 actions. It is not a canonical render until committed and checked. Re-open the geometry
 or material premise when the preview reveals wrong overlap or an invented tonal band.
+
+If a broad pencil core stays dark even at low opacity, [compare two explicit
+family edits](../description/value-edge-and-graphite.md#compare-a-broad-pencil-family)
+against the unchanged page. Reducing pressure can narrow the contact as well
+as lighten it. Check for new gaps between strokes.
 
 ## Preview an explicit stroke-family rewrite
 
@@ -152,7 +158,7 @@ apply_stroke_edits(session, edits, **batch,
                    expected_cursor=preview["base_cursor"],
                    expected_state_hash=preview["base_state_hash"],
                    expected_action_digest=preview["action_digest"])
-````
+```
 
 The additional digest binds the ordered resolved actions, including material, IDs,
 points and provenance. Cursor/state guard against stale drawing evidence; the action

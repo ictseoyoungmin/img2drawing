@@ -55,6 +55,11 @@ Do not apply a formula such as “near means wider” mechanically. Width, taper
 must follow the actual evidence, lens/perspective effect, clothing, and orientation in the
 subject.
 
+When a bent arm flattens into parallel tubes, compare the offset of the elbow
+from the shoulder–wrist line and the visible width across each end of the forearm.
+Reposition the parent mass before refining its taper. Reject a smoother taper
+if it loses the overlap at the elbow or rotates the cuff away from the hand.
+
 ## Descriptive consequences
 
 Once the depth premise is credible, use contour and overlap to state it economically:

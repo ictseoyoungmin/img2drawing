@@ -2,6 +2,22 @@
 
 All notable public changes to `img2drawing` are documented here. Internal development history and older dogfood notes remain in [`dev/CHANGELOG.md`](dev/CHANGELOG.md).
 
+## v1.7.0 — Local edit comparisons and mixed replay
+
+- Compare up to four pencil, ink or mixed edit proposals from the same drawing.
+  Include up to four corresponding details with `review_patches`. Use
+  `chains=None` with details for a visual comparison without tonal measurements.
+- Check how many pixels change beyond the selected details and where they are.
+  Apply a proposal explicitly and inspect the result before finishing.
+- Reuse ink and graphite deposits during mixed timelapses. Each frame still
+  follows layer order and the final check uses an independent render.
+- Reduce repeated graphite contact and texture calculations. Evaluate paper
+  texture for erasing where a lift meets graphite.
+- Refine guidance on facial planes, bright hair, overlapping fingers, reflected
+  light and the depth of distant edges.
+
+[Release notes](docs/releases/v1.7.0.md) · [Drawing study](dev/benchmarks/drawing_quality/ROUND_3.md)
+
 ## v1.6.0 — Drawing review and expressive ink
 
 - Preview local edits at output resolution with bounded reuse and full-render fallback.

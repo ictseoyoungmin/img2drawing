@@ -36,8 +36,16 @@ Historical records may describe a state that was true at the time they closed. T
 
 ## Current work
 
+[GitHub Release v1.7.0](https://github.com/ictseoyoungmin/img2drawing/releases/tag/v1.7.0)
+is selected for publication after successful main CI. See the [release notes](../../../docs/releases/v1.7.0.md)
+and [release status](STATUS.md).
+
+The [v1.7.0 development plan](V17_DRAWING_QUALITY_PLAN.md) focuses on preserving
+form, contact and materials across subjects. Its [evaluation protocol](V17_DRAWING_EVALUATION.md)
+separates open calibration, blind comparisons and replay verification.
+
 [GitHub Release v1.6.0](https://github.com/ictseoyoungmin/img2drawing/releases/tag/v1.6.0)
-is the latest published stable version. See the [study](V16_DRAWING_REVIEW.md),
+introduced drawing review and expressive ink. See the [study](V16_DRAWING_REVIEW.md),
 [release notes](../../../docs/releases/v1.6.0.md) and [release status](STATUS.md).
 
 [**GitHub Release v1.5.1**](https://github.com/ictseoyoungmin/img2drawing/releases/tag/v1.5.1)

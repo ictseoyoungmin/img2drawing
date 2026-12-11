@@ -10,7 +10,7 @@ from PIL import Image, ImageDraw, ImageFilter
 from ..core.ir import Stroke
 from ..core.contact_width import profile_from_stroke
 from .hand import eraser_hand_dynamics
-from .paper import mean_stroke_pressure, paper_field
+from .paper import mean_stroke_pressure, paper_field_at
 
 
 def _clamp01(v: float) -> float:
@@ -176,23 +176,37 @@ def _lift_alpha(alpha: np.ndarray, footprint: np.ndarray, *, stroke: Stroke,
     valleys. Hard erasers reach much deeper and have a firmer edge. Repeated explicit
     passes multiply the remaining material, producing natural cumulative lift.
     """
-    if alpha.size == 0 or not np.any(alpha > 0):
+    if not np.any(alpha):
         return alpha
     strength, hardness, grain = _eraser_material(stroke)
     if strength <= 1e-12:
         return alpha
-    pressure = mean_stroke_pressure(stroke)
-    f = np.clip(footprint.astype(np.float32) / np.float32(255.0), 0.0, 1.0)
-    if not np.any(f > 1e-6):
-        return alpha
+    pressure_gain = np.float32(1.0 if profiled else 0.72 + 0.28 * mean_stroke_pressure(stroke))
+    # Zero graphite or zero contact leaves alpha unchanged. The two paper
+    # fields are pointwise, so visit only their intersection in page space.
+    # Bound the working arrays even for a broad, fully occupied pass.
+    lifted = alpha.copy()
+    rows = max(1, 262144 // alpha.shape[1])
+    for start in range(0, alpha.shape[0], rows):
+        dst = lifted[start:start + rows]
+        mask = footprint[start:start + rows]
+        y, x = np.nonzero((dst > 0) & (mask > 0))
+        if not x.size:
+            continue
+        lx = (x + float(origin[0])) / float(factor)
+        ly = (y + float(origin[1] + start)) / float(factor)
+        dst[y, x] = _lift_contacts(
+            dst[y, x], mask[y, x], lx, ly, strength=strength, hardness=hardness,
+            grain=grain, pressure_gain=pressure_gain, tooth=tooth,
+            paper_scale=paper_scale, paper_seed=paper_seed,
+        )
+    return lifted
 
-    field = paper_field(
-        alpha.shape,
-        factor=factor,
-        global_origin=origin,
-        paper_scale=paper_scale,
-        paper_seed=paper_seed,
-    )
+
+def _lift_contacts(alpha, footprint, lx, ly, *, strength, hardness, grain,
+                   pressure_gain, tooth, paper_scale, paper_seed):
+    f = footprint.astype(np.float32) / np.float32(255.0)
+    field = paper_field_at(lx, ly, paper_scale=paper_scale, paper_seed=paper_seed)
     # Low field = paper valleys. Kneaded rubber preferentially touches the exposed peaks;
     # hard vinyl approaches uniform valley reach.
     soft_access = np.float32(0.30) + np.float32(0.70) * field
@@ -201,10 +215,8 @@ def _lift_alpha(alpha: np.ndarray, footprint: np.ndarray, *, stroke: Stroke,
                     ((np.float32(1.0 - hardness) * soft_access) + np.float32(hardness) * hard_access))
 
     # A second page-fixed field represents uneven kneaded-rubber contact.
-    pickup = paper_field(
-        alpha.shape,
-        factor=factor,
-        global_origin=origin,
+    pickup = paper_field_at(
+        lx, ly,
         paper_scale=max(0.45, paper_scale * 0.82),
         paper_seed=(int(paper_seed) ^ 0x6D2B79F5) & 0xFFFFFFFF,
     )
@@ -213,7 +225,6 @@ def _lift_alpha(alpha: np.ndarray, footprint: np.ndarray, *, stroke: Stroke,
     contact = np.float32(1.0) + irregularity * (pickup - np.float32(0.5)) * np.float32(2.0)
     contact = np.clip(contact, np.float32(0.62), np.float32(1.28))
 
-    pressure_gain = np.float32(1.0 if profiled else 0.72 + 0.28 * pressure)
     lift = f * np.float32(strength) * pressure_gain * access_tooth * contact
     lift = np.clip(lift, 0.0, 0.985)
     return np.clip(alpha.astype(np.float32) * (np.float32(1.0) - lift), 0.0, 255.0).astype(np.uint8)

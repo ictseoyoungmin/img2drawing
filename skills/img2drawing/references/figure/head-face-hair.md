@@ -1,6 +1,7 @@
 # Head, face, and hair
 
-The head is a shaped volume with identity, not a circle that receives feature symbols.
+Look at the current page before enlarging it. Which way does the head turn?
+Where is the person looking? Compare those first impressions with the subject.
 
 ## Head silhouette
 
@@ -37,50 +38,55 @@ owner for the actual residual:
 - [Facial values](facial-values.md): skin planes, occlusion accents and soft transitions.
 
 A face cross-axis is an orientation aid, not a substitute for head volume.
-Inspect the current face and whole head before refining feature symbols. Reopen the underlying
-volume or orientation when feature geometry cannot explain the observed likeness.
+If the turn looks wrong, compare the visible widths on either side of the
+nose and the sweep from cheek to chin. If those edges agree, check the
+[width of the cheek light](facial-values.md) before moving features.
+
+### When the glance changes
+
+Check each eye where the lids cross the iris. Compare the exposed height
+of the iris and the slivers of white to either side. Matching corners can
+still frame a startled eye. If the iris sits correctly but the upper lid
+is high, [preview](../markmaking/stroke-dynamics.md) the observed lid arc
+with its lashes and the visible iris edge trimmed to meet it. Keep the
+corners fixed. If a heavy lower rim also widens the apparent opening,
+compare a version that eases that line as well. Read both eyes together
+with the brow, cheeks and mouth before choosing. Preserve unequal openings.
 
 ## Hair
 
-Hair is solved in three levels:
-
-```text
-1. head + hair outer mass
-2. major parting and clump boundaries
-3. selected strand accents
-```
-
-Do not enter level 3 until levels 1–2 survive a whole-head inspection.
-
-First block the hair as a mass that changes the head silhouette and establishes ownership at the
-forehead, temple, cheek/jaw, ear, neck, shoulder, and garment handoffs that are actually visible.
-Then add only the major parting and clump boundaries needed to explain overlap/direction/identity.
-Only after that may a small number of strand accents clarify flow or material.
+Block the head + hair outer mass. Check which edge continues at the forehead,
+ear, jaw, neck or garment. Place the parting and major clump boundaries.
+Inspect the whole head before adding selected strand accents.
 
 ### Clump volume before shine
 
-For curls, waves, or other visibly turning clumps, compare a few actual major overlaps:
-where the clump starts or emerges, its direction changes, its visible width, the next clump
-that covers it, and where it disappears. Use temporary centerlines or asymmetric cross-sections
-only where they help test the observed volume; do not invent closed tubes or hidden curls.
+Follow a turning lock from where it emerges to where it disappears.
+Compare its direction and width along the way. Avoid closing hidden
+sections into tubes. Across the width, look for the broad lit surface,
+the halftone as it turns and any shadow cast by another lock. Reserve
+the light as you shade. Check [value continuity](../description/value-edge-and-graphite.md)
+along the lock before adding a fine strand or narrow lift. At page size
+the major overlaps should already be visible.
 
-Read the broad light-facing surface, the turning halftone, and the darker side/contact shadow
-as related value families. Follow their changes along the clump and across its visible width
-(see [value continuity](../description/value-edge-and-graphite.md)). Preserve the broad light
-reserve during deposition, with darker marks owned by actual turns or overlap. Avoid giving
-each curl the same black outline, bright central ribbon, or rounded light ends. A narrow lift
-or fine strand is a subordinate material accent, not the construction of a clump. Inspect the
-whole head with major values alone before accepting such accents; if separate overlapping
-volumes do not read, retire the obstructing marks and correct the parent clump geometry/value.
+### When a braid reads as one bright strip
 
-At a crossing, follow the shadow cast by the upper lock onto the lower one. Its width may
-change as the gap opens. If light returns on the far side of the lower lock, compare that
-reflected light with the exposed crown. In ink, a short break in the dark edge may suffice.
-Check the reduced head for a false white seam that splits one lock in two.
+Follow an exposed lock from the outside bulge across the braid to where it
+passes under its neighbor. Which edge stops? Which continues? Locate the
+next visible bulge and compare its angle and width. Preserve uneven spacing
+and the actual taper. Leave hidden sections open.
 
-Do not fill the head with parallel strand lines. If removing the strand accents destroys the hair
-read, the mass/clump solution was never closed. Delete or retire the strand field and reopen the
-outer mass/parting/clump relation.
+View the crossing with its neighbors. Can you still tell which lock lies
+above the other at page size? If a long highlight bridges distinct locks,
+[compare edits](../description/value-edge-and-graphite.md#compare-explicit-tonal-alternatives-without-applying-them)
+before applying. Try removing the connecting accent. Compare with light
+shapes that turn with each exposed lock and fade where it tucks under.
+For an [ordered graphite lift](../markmaking/stroke-dynamics.md#explicit-ordered-graphite-lift),
+preview `retire_ids` for the long lift alone, then the same retirement
+with shorter `erasures` following the visible turns. Keep any small contact
+shadow on the receding lock. Reject a row of identical dashes or a dark
+seam across continuous light. If the overlap is missing even without the
+shine, redraw the clump boundaries.
 
 A hair stroke may not continue into an arm, collar, shoulder, or background merely because the
 screen-space tangent aligns. Split at the physical ownership handoff. See

@@ -3,13 +3,13 @@
   <h1>img2drawing</h1>
   <p><strong>From observation to explicit, editable pencil and ink marks.</strong></p>
   <p>
-    <a href="https://github.com/ictseoyoungmin/img2drawing/releases/latest"><img src="https://img.shields.io/badge/version-v1.6.0-6f5a46" alt="Version v1.6.0"></a>
+    <a href="https://github.com/ictseoyoungmin/img2drawing/releases/latest"><img src="https://img.shields.io/badge/version-v1.7.0-6f5a46" alt="Version v1.7.0"></a>
     <a href="https://github.com/ictseoyoungmin/img2drawing/actions/workflows/ci.yml"><img src="https://github.com/ictseoyoungmin/img2drawing/actions/workflows/ci.yml/badge.svg" alt="CI status"></a>
     <img src="https://img.shields.io/badge/python-3.10%2B-3776AB" alt="Python 3.10+">
     <a href="LICENSE"><img src="https://img.shields.io/badge/license-Apache--2.0-59636e" alt="Apache 2.0"></a>
   </p>
 
-**Current stable: v1.6.0** · [Releases](https://github.com/ictseoyoungmin/img2drawing/releases) · [Release notes](docs/releases/v1.6.0.md) · [Changelog](CHANGELOG.md)
+**Current stable: v1.7.0** · [Releases](https://github.com/ictseoyoungmin/img2drawing/releases) · [Release notes](docs/releases/v1.7.0.md) · [Changelog](CHANGELOG.md)
 
 [Demo](#drawing-in-action) · [Capabilities](#what-it-does) · [Install](#install) · [Quickstart](#quickstart) · [Showcase](showcase/README.md)
 
@@ -23,13 +23,31 @@ The agent observes a subject, draws explicit strokes, inspects the canvas, and c
 <p align="center">
   <a href="docs/media/img2drawing-1.6.0.gif"><img src="docs/media/img2drawing-1.6.0.gif" width="640" alt="Ink drawing timelapse of a seated figure with windswept hair, a dark jacket and an articulated metal hand"></a>
   <br>
-  <sub><b>Ink study</b> · 1,538 drawing actions · 1195 × 1316 · <a href="docs/media/img2drawing-1.5.0.gif">Earlier pencil and ink studies</a></sub>
+  <sub><b>Ink study</b> · 1,538 drawing actions · 1195 × 1316</sub>
 </p>
+
+<table>
+  <tr><th width="50%">Reference</th><th width="50%">Drawing replay</th></tr>
+  <tr>
+    <td><img src="docs/media/portrait.jpg" width="100%" alt="Woman with a blonde braid"></td>
+    <td><img src="docs/media/portrait.gif" width="100%" alt="Graphite portrait with a revised braid"></td>
+  </tr>
+  <tr>
+    <td><img src="docs/media/steel.jpg" width="100%" alt="Cloth over a steel bowl"></td>
+    <td><img src="docs/media/steel.gif" width="100%" alt="Graphite and ink study of cloth and steel"></td>
+  </tr>
+  <tr>
+    <td><img src="docs/media/gallery.jpg" width="100%" alt="Easel in a sunlit gallery"></td>
+    <td><img src="docs/media/gallery.gif" width="100%" alt="Ink study of light and perspective"></td>
+  </tr>
+</table>
+
+<sub>Generated references at left. Each replay shows authored marks, from graphite portrait to mixed media and architectural ink. The portrait includes a post-review correction. Watermarks appear only in the gallery.</sub>
 
 <table>
   <tr>
     <td width="50%" align="center" valign="top">
-      <a href="docs/media/img2drawing-1.5.0.gif"><img src="docs/media/img2drawing-1.5.0.gif" width="100%" alt="Three-panel timelapse: 01 GPT-6.2 (xhigh) pencil, 02 PENCIL CROQUIS GPT-6.2 (high), 03 MANGA INK GPT-6.2 (high)"></a>
+      <a href="docs/media/img2drawing-1.5.0.gif"><img src="docs/media/img2drawing-1.5.0.gif" width="100%" alt="Pencil, croquis and manga ink timelapses"></a>
       <br><sub><b>01</b> Pencil tonal study (GPT-6.2 xhigh) · <b>02</b> Pencil croquis (GPT-6.2 high) · <b>03</b> Manga ink (GPT-6.2 high)</sub>
     </td>
     <td width="50%" align="center" valign="top">
@@ -39,26 +57,13 @@ The agent observes a subject, draws explicit strokes, inspects the canvas, and c
   </tr>
 </table>
 
-<p align="center"><sub>Curated examples, not a guarantee of quality across all subjects or agents.</sub></p>
-
 ## What it does
 
-> **Croquis economizes marks, not observed geometry.**
-> The agent owns artistic decisions; the runtime supplies authoring, editing, and inspection tools.
+Observe proportions and overlaps, draw with pressure-sensitive pencil or ink, then compare up to four local edits with the reference. Inspect changes outside the selected details before applying a correction.
 
-| Area | Capability |
-|---|---|
-| **Observation** | Establish proportions, orientation, silhouette, and form from a reference or declared goals. |
-| **Pencil (default)** | Explicit lines, curves, and tonal marks with pressure, width, grade, and opacity—no auto-fills. |
-| **Ink & tone (opt-in)** | G-pen, fineliner, wet ink, closed-contour black/white areas, and dot screentone—no tracing. |
-| **Layers & edits (opt-in)** | Named paint layers, isolated groups, locks, opacity, ordering, and guarded multi-material transforms. |
-| **Review & correction** | Preview local edits, compare visible contours, correct marks, undo/redo or fork a session. |
-| **History & export** | Canonical PNG, end-to-end GIF replay, and transparent layer PNG / OpenRaster with native checkpoints. |
-
-> [!NOTE]
-> Pencil is the default; enable mixed tools and layers (`Normal` blend mode) when needed. External
-> raster edits stay separate from native strokes—see [exchange notes](docs/releases/v1.5.0.md) for
-> Krita exchange measurements and limits.
+- **Drawing** · Graphite by default. Optional G-pen, fineliner, ink areas and dot screentone.
+- **Editing** · Undo, redo, fork, transform, lock and group layers. Compare contours and tonal relationships.
+- **Output** · PNG, GIF, native checkpoints, transparent layers and [OpenRaster exchange](docs/releases/v1.5.0.md).
 
 ## Install
 
@@ -109,22 +114,11 @@ See [SKILL.md](skills/img2drawing/SKILL.md), [API](skills/img2drawing/references
 [layers](skills/img2drawing/references/api/layers-and-exchange.md) and
 [large-page replay budgets](skills/img2drawing/references/output/render-profile-and-replay.md).
 
-## Project structure
-
-| Path | Contents |
-|---|---|
-| [`skills/img2drawing/`](skills/img2drawing/) | Deployable skill, runtime, and drawing guidance |
-| [`docs/media/`](docs/media/) | README demonstration media |
-| [`docs/releases/`](docs/releases/) | Detailed release notes |
-| [`showcase/`](showcase/) | Curated results |
-| [`dev/`](dev/) | Tests, benchmarks, and development tooling |
-| [`CHANGELOG.md`](CHANGELOG.md) | Public version history |
-
 ## Development
 
-[Release notes](docs/releases/) · [Status](dev/planning/vnext/STATUS.md) · [Roadmap](dev/planning/vnext/ROADMAP.md)
+[Runtime and skill](skills/img2drawing/) · [Tests and benchmarks](dev/) · [Release notes](docs/releases/) · [Status](dev/planning/vnext/STATUS.md) · [Roadmap](dev/planning/vnext/ROADMAP.md)
 
-Keep private references and generated outputs outside the repository.
+Keep private references and working files outside the repository.
 
 ## License
 

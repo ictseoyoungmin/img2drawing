@@ -31,15 +31,17 @@ def paper_settings(ir: StrokeIR) -> tuple[float, float, int]:
 
 
 def _hash01(x: np.ndarray, y: np.ndarray, seed: int) -> np.ndarray:
-    xx = np.asarray(x, dtype=np.int64).astype(np.uint64)
-    yy = np.asarray(y, dtype=np.int64).astype(np.uint64)
-    n = (xx * np.uint64(0x9E3779B1) + yy * np.uint64(0x85EBCA77) + np.uint64(seed)) & np.uint64(0xFFFFFFFF)
-    n ^= n >> np.uint64(16)
-    n = (n * np.uint64(0x7FEB352D)) & np.uint64(0xFFFFFFFF)
-    n ^= n >> np.uint64(15)
-    n = (n * np.uint64(0x846CA68B)) & np.uint64(0xFFFFFFFF)
-    n ^= n >> np.uint64(16)
-    return (n & np.uint64(0x00FFFFFF)).astype(np.float32) / np.float32(0x00FFFFFF)
+    # Each mix step is modulo 2**32. Native uint32 wraparound performs
+    # the same truncation as masking the low 32 bits after each multiply.
+    xx = np.asarray(x, dtype=np.int64).astype(np.uint32)
+    yy = np.asarray(y, dtype=np.int64).astype(np.uint32)
+    n = xx * np.uint32(0x9E3779B1) + yy * np.uint32(0x85EBCA77) + np.uint32(np.uint64(seed))
+    n ^= n >> np.uint32(16)
+    n *= np.uint32(0x7FEB352D)
+    n ^= n >> np.uint32(15)
+    n *= np.uint32(0x846CA68B)
+    n ^= n >> np.uint32(16)
+    return (n & np.uint32(0x00FFFFFF)).astype(np.float32) / np.float32(0x00FFFFFF)
 
 
 def _smoothstep(x: np.ndarray) -> np.ndarray:
@@ -84,7 +86,11 @@ def paper_field(
     yy, xx = np.indices((hh, ww), dtype=np.float64)
     lx = (xx + float(ox)) / float(factor)
     ly = (yy + float(oy)) / float(factor)
+    return paper_field_at(lx, ly, paper_scale=paper_scale, paper_seed=paper_seed)
 
+
+def paper_field_at(lx: np.ndarray, ly: np.ndarray, *, paper_scale: float, paper_seed: int) -> np.ndarray:
+    """Evaluate fixed paper relief at arbitrary logical coordinates, including sparse masks."""
     s = float(paper_scale)
     coarse = value_noise(lx, ly, 1.85 * s, paper_seed ^ 0xA24BAED4)
     mid = value_noise(lx, ly, 0.72 * s, paper_seed ^ 0x9FB21C65)

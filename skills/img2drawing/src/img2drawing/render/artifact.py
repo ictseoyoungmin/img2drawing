@@ -11,7 +11,7 @@ from PIL import Image
 
 from ..core.digest import sha256_file, sha256_obj
 from ..inspection import drawing_state_hash
-from .pencil import render
+from .pencil import _render_image, render
 from .profile import RenderProfile
 
 RENDER_ARTIFACT_SCHEMA = "img2drawing.render_artifact.v2"
@@ -44,6 +44,10 @@ def action_log_sha256(history) -> str:
 def render_history_at(history, cursor: int, path: str | Path, profile: RenderProfile) -> RenderArtifact:
     """Render ``history`` at ``cursor`` through ``profile`` and write ``<path>.render.json``."""
 
+    return _render_history_at(history, cursor, path, profile)
+
+
+def _render_history_at(history, cursor, path, profile, *, patch_cache=None):
     requested = int(cursor)
     if requested < 0 or requested > history.cursor:
         raise ValueError("replay cursor is outside the authoritative history")
@@ -55,7 +59,12 @@ def render_history_at(history, cursor: int, path: str | Path, profile: RenderPro
     ir = history.state_at(requested)
     state_hash = drawing_state_hash(ir)
     path.parent.mkdir(parents=True, exist_ok=True)
-    render(profile.prepared_ir(ir), path, **profile.renderer_kwargs())
+    prepared = profile.prepared_ir(ir)
+    if patch_cache is None:
+        render(prepared, path, **profile.renderer_kwargs())
+    else:
+        with _render_image(prepared, patch_cache=patch_cache, **profile.renderer_kwargs()) as image:
+            image.save(path)
     if history.to_dict() != before_history:
         raise RuntimeError("renderer mutated authoritative history")
     with Image.open(path) as image:

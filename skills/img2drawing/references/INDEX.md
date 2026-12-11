@@ -24,7 +24,7 @@ Paths here are relative to `references/`; `SKILL.md` uses the `references/...` p
 ## Observation
 
 - `observation/visual-observation.md` — open when: reading or re-reading geometry, projection, depth, overlap, or identity evidence; owns: evidence gathering and whole ↔ relation ↔ part observation.
-- `observation/measuring-boundaries.md` — open when: bounded measurements or ambiguous boundaries would help; owns: measurement limits, open contour comparison, and evidence-versus-inference boundary.
+- `observation/measuring-boundaries.md` — open when: proportions, narrow gaps or ambiguous boundaries need checking; owns: measured spans, side order, open contour comparison and the limits of inference.
 
 ## Construction
 
@@ -37,7 +37,7 @@ Paths here are relative to `references/`; `SKILL.md` uses the `references/...` p
 
 - `description/descriptive-geometry.md` — open when: justified structure needs economical form-defining description; owns: descriptive geometry and geometry-versus-material distinction.
 - `description/contour-and-overlap.md` — open when: contour ownership, overlap, occlusion/reappearance, or contact is unclear; owns: visible contour/overlap/contact description.
-- `description/value-edge-and-graphite.md` — open when: value family, edge behavior, or graphite affects the requested finish; owns: descriptive value and edge treatment.
+- `description/value-edge-and-graphite.md` — open when: value families, edge behavior or lost light affect the finish; owns: descriptive value, patch chains and comparing tonal edits.
 
 ## Markmaking
 
@@ -67,7 +67,7 @@ Open this branch only when geometry is justified and the remaining problem conce
 ## Props and environment
 
 - `props/attached-objects.md` — open when: held/attached object, strap, grip, or body-object overlap/contact is limiting; owns: attached-object geometry and body contact.
-- `environment/ground-and-context.md` — open when: grounding or contextual structure is needed for the drawing to read; owns: ground/contact and contextual structure.
+- `environment/ground-and-context.md` — open when: the subject floats, perspective flattens or the setting competes; owns: grounding, receding intervals and contextual structure.
 
 ## Review
 
@@ -89,4 +89,4 @@ Open this branch only when geometry is justified and the remaining problem conce
 - `api/public-surface.md` — open when: programmatic marks, edits, inspection, provenance, finish, or export must be performed; owns: supported worker-facing runtime operations.
 - `api/runtime-discovery.md` — open when: runtime capabilities must be inspected without private implementation; owns: public capability discovery and report-not-bypass behavior.
 - `api/mixed-media.md` — open when: authoring ink paths, paired edges for solid ink, holes, or tones; owns: profile-scoped mixed-media API and executable example.
-- `api/layers-and-exchange.md` — open when: organizing layers, transforming mixed selections, or delivering editable raster layers; owns: optional layer management, shared edits, cursor undo/redo and PNG/OpenRaster exchange.
+- `api/layers-and-exchange.md` — open when: comparing pencil and ink edits, organizing layers, transforming mixed selections or delivering editable raster layers; owns: shared edits, tonal comparison example, layers, undo/redo and PNG/OpenRaster exchange.

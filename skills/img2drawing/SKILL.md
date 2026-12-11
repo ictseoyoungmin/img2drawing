@@ -138,6 +138,12 @@ For observed finished/substantially-resolved work, the gate step uses
 supports its authority, anchors, owner, geometry claim, and whole-drawing effect—not because a
 routine pass completed or because more marks were added.
 
+When a change could help one visible relationship and harm another, try
+[local alternatives](references/review/residual-correction.md#compare-local-alternatives).
+Identify the shape that drifted and an adjacent shape to preserve. Compare the unchanged
+page with distinct edits at the same scale. Look beyond the chosen detail for damage,
+keep the original if it reads better, and re-inspect the whole page after any change.
+
 Fix one to three highest-impact residuals at a time. A useful correction changes the drawing, not
 just the paperwork. If a local correction repeatedly fails, reopen the parent relation rather than
 stacking additional local strokes.

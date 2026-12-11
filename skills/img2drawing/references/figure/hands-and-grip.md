@@ -20,10 +20,8 @@ Read:
 Do not begin by counting fingers. First establish the palm/hand mass and the few visible
 relationships that make the gesture specific.
 
-When part of the hand is occluded, also record the visible wrist/hand anchor before disappearance,
-any visible reappearance of the hand or object contact, and the prop/body relation that constrains
-the hidden interval. The hidden portion may matter structurally even when no hidden contour should
-appear in the final drawing.
+When the hand disappears behind something, locate the last visible edge and
+any reappearance. Check their directions against the wrist and the object.
 
 ## Projection-fidelity reminder
 
@@ -49,31 +47,46 @@ gap against the adjacent finger or object at drawing size. If the bend disappear
 a transverse crease, revisit the silhouette and overlap before adding joint lines.
 
 Do not invent knuckles, fingertips, or hidden digits to make an occluded hand feel complete.
-That rule concerns unsupported **appearance**, not all hidden **structure**. If the visible wrist,
-palm fragment, prop contact, or reappearance requires continuity, infer the minimum provisional
-hand/contact relation needed to keep those visible anchors coherent. Do not decide the exact
-number, path, bend, or silhouette of hidden digits unless the reference supports them.
-
-A temporary construction cue for the hidden palm/hand direction may be useful, but retire or
-soften it before it reads as a visible hand contour. See `../foundation/occlusion-inference.md`.
+Infer only the [hidden support](../foundation/occlusion-inference.md) needed
+to connect the visible fragments. Retire any guide for the concealed palm
+before it reads as a visible contour.
 
 ## Grip and object contact
 
-A believable grip is a shared relation between hand and object, not independent drawings that
-happen to overlap.
+Read the hand and object together at page size. Where does the weight
+appear to rest? Check this against the reference, including the thumb
+opposition and wrist angle. Follow the object’s axis and thickness to each
+crossing. Which edge stops and which continues?
 
-Preserve:
+For a handle, trace the opening from its widest part to the place it closes
+against the finger. Follow the finger from the last visible bend around
+the handle. Check the width near the tip, how much pad projects beyond a
+visible nail and where the pad flattens. If the opening falls on the wrong
+side, [check the gap](../observation/measuring-boundaries.md#when-a-narrow-gap-changes-sides)
+and reposition the responsible segment.
 
-- the object's axis and thickness through the contact;
-- where the palm or finger group actually bears against it;
-- thumb opposition when visible;
-- foreground/background ownership at each handoff;
-- wrist orientation required by the visible contact.
+### Check the tucked fingers
 
-When the exact contact is hidden, distinguish the existence of the grip from its invisible local
-shape. You may infer that the hand must continue around, behind, or against the object when the
-visible wrist/object relation depends on it; do not fabricate exact hidden finger placement or
-contact contour.
+Keep the opening and the fingers beneath it in the same crop. Trace the
+lower silhouette from palm to bent joints. Compare the stagger of the
+knuckles, the short edges that turn back under the object and any slivers
+of space between them. Where does the object touch a pad, disappear behind
+it or stand clear? Preserve the difference even if only a short edge shows.
+Leave the exact shape of a hidden grip unresolved.
+
+If a supporting finger looks pinched or detached, check the crop against
+the whole before [comparing local alternatives](../review/residual-correction.md#compare-local-alternatives).
+
+- If a divider, nail line or heavy rear edge cuts across the pad on
+  reduction, preview trimming that mark while keeping the contour.
+- If the silhouette narrows too soon, preview a new turn from the last
+  bend to the observed contact. Match the short returning edge and stop
+  the receding contour at the nearer finger.
+
+Compare with the unchanged grip before applying. Reject a clearer opening
+that floats the object, thins the handle, straightens a tucked finger or
+reverses the overlap. If the crop improves but the hand looks weightless
+at page size, recheck where the palm meets the object.
 
 Do not bend the hand arbitrarily to rescue a wrongly placed prop, and do not move the prop to
 rescue a wrong arm chain. Route the responsible premise upstream instead.
