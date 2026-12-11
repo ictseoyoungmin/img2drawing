@@ -29,8 +29,8 @@ The agent observes a subject, draws explicit strokes, inspects the canvas, and c
 <table>
   <tr>
     <td width="50%" align="center" valign="top">
-      <img src="docs/media/hand-line-studies.gif" width="100%" alt="Hand line studies">
-      <br><sub><b>Hand line studies</b> — early lines to finished contours</sub>
+      <a href="docs/media/img2drawing-1.5.0.gif"><img src="docs/media/img2drawing-1.5.0.gif" width="100%" alt="Three-panel timelapse: 01 GPT-6.2 (xhigh) pencil, 02 PENCIL CROQUIS GPT-6.2 (high), 03 MANGA INK GPT-6.2 (high)"></a>
+      <br><sub><b>01</b> Pencil tonal study (GPT-6.2 xhigh) · <b>02</b> Pencil croquis (GPT-6.2 high) · <b>03</b> Manga ink (GPT-6.2 high)</sub>
     </td>
     <td width="50%" align="center" valign="top">
       <a href="showcase/entries/croquis-sniper-girl-astra-v1/README.md"><img src="showcase/entries/croquis-sniper-girl-astra-v1/ref-vs-drawing.jpg" width="100%" alt="Observed croquis: reference and drawing"></a>
