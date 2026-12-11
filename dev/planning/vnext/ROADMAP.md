@@ -3,6 +3,11 @@
 Updated: 2026-12-11
 Workflow: Bottleneck · one highest-impact open problem at a time
 
+The proposed [v1.7.0 drawing quality plan](V17_DRAWING_QUALITY_PLAN.md) starts with
+open calibration, then tests contact and mixed edit review before freezing the
+[held-out evaluation](V17_DRAWING_EVALUATION.md). Keep release promotion separate.
+See [STATUS.md](STATUS.md) for progress.
+
 The [v1.6.0 drawing review](V16_DRAWING_REVIEW.md) release is published.
 It covers local inspection, large edits, expressive curves, explicit ink shapes and
 geometry review. Existing renderer identities, profiles and pixel evidence are preserved.

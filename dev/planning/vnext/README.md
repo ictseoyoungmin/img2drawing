@@ -36,6 +36,10 @@ Historical records may describe a state that was true at the time they closed. T
 
 ## Current work
 
+The [v1.7.0 design proposal](V17_DRAWING_QUALITY_PLAN.md) focuses on preserving
+form, contact and materials across subjects. Its [evaluation protocol](V17_DRAWING_EVALUATION.md)
+separates open calibration, blind comparisons and replay verification.
+
 [GitHub Release v1.6.0](https://github.com/ictseoyoungmin/img2drawing/releases/tag/v1.6.0)
 is the latest published stable version. See the [study](V16_DRAWING_REVIEW.md),
 [release notes](../../../docs/releases/v1.6.0.md) and [release status](STATUS.md).
