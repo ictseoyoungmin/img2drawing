@@ -2,7 +2,7 @@
 
 Status: **CURRENT MAIN INVARIANTS**
 
-The [1.7.0.dev2 snapshot](../../release/development/CONTRACT_FREEZE_V1_7_0_DEV2.json)
+The [v1.7.0 freeze](../../release/vnext/CONTRACT_FREEZE_V1_7_0.json)
 retains the published rendering contracts. A prepared element proposal is detached
 evidence. Comparison cannot commit it or close a correction.
 
@@ -26,6 +26,7 @@ freeze. Immutable released snapshots remain version-specific:
 - v1.5.0 / optional layers and exchange: `dev/release/vnext/CONTRACT_FREEZE_V1_5_0.json`.
 - v1.5.1 / editing and replay reliability: `dev/release/vnext/CONTRACT_FREEZE_V1_5_1.json`.
 - v1.6.0 / drawing review and expressive ink: `dev/release/vnext/CONTRACT_FREEZE_V1_6_0.json`.
+- v1.7.0 / local alternatives and replay: `dev/release/vnext/CONTRACT_FREEZE_V1_7_0.json`.
 
 Those freezes may intentionally differ from later `main`; neither is rewritten to describe future work.
 
@@ -170,7 +171,7 @@ larger requested drawing is not permission to end that larger task.
 
 ## 9. Compatibility and release boundary
 
-v1.6.0 is the latest published stable. The manifest and additive freeze define the release contract. The GitHub Release, tag, target commit and uploaded assets establish publication. Earlier release and development records remain immutable. New sessions default to legacy v11. Optional mixed-media and layer contracts extend the existing history. Release notes and `STATUS.md` record mechanical and practical evidence. Artistic quality remains subject to visual review.
+Once publication is verified, v1.7.0 is the latest published stable. The manifest and additive freeze define the release contract. The GitHub Release, tag, target commit and uploaded assets establish publication. Earlier release and development records remain immutable. New sessions default to legacy v11. Optional mixed-media and layer contracts extend the existing history. Release notes and `STATUS.md` record mechanical and practical evidence. Artistic quality remains subject to visual review.
 
 The deprecated pre-0.6.0rc2 root aliases, `img2drawing.vnext` and `img2drawing.provenance` import paths, and v9/v10 runtime renderer implementations are removed in v1.1.0. Exact historical replay of those renderer identities belongs to `img2drawing==1.0.3`.
 

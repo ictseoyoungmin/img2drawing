@@ -2,27 +2,21 @@
 
 All notable public changes to `img2drawing` are documented here. Internal development history and older dogfood notes remain in [`dev/CHANGELOG.md`](dev/CHANGELOG.md).
 
-## Unreleased — v1.7.0
+## v1.7.0 — Local edit comparisons and mixed replay
 
-- Compare local alternatives visually with `chains=None` and explicit detail
-  patches. Check the actual span of the change and how much is outside the
-  chosen areas. Review overlapping forms and nearby contacts before committing.
-- Reuse identical ink and graphite deposits within mixed-media replays. Each
-  frame still follows layer order and the final verification uses a fresh render.
-- Sample paper texture only where a graphite lift touches the page.
+- Compare up to four pencil, ink or mixed edit proposals from the same drawing.
+  Include up to four corresponding details with `review_patches`. Use
+  `chains=None` with details for a visual comparison without tonal measurements.
+- Check how many pixels change beyond the selected details and where they are.
+  Apply a proposal explicitly and inspect the result before finishing.
+- Reuse ink and graphite deposits during mixed timelapses. Each frame still
+  follows layer order and the final check uses an independent render.
+- Reduce repeated graphite contact and texture calculations. Evaluate paper
+  texture for erasing where a lift meets graphite.
+- Refine guidance on facial planes, bright hair, overlapping fingers, reflected
+  light and the depth of distant edges.
 
-- Request a side-by-side page and up to four corresponding details from a tonal
-  comparison via `review_patches`. The reference, current picture and proposed
-  changes stay distinct. No extra drawing pass is needed for the sheet.
-- Reduce repeated graphite contact and texture work while retaining the existing
-  renderer contracts and the default pencil profile.
-
-- Compare guarded ink and mixed edit proposals alongside existing graphite corrections
-  on the same tonal patches before committing any change.
-- Refine observation of projected contacts, facial planes, hair, cloth, metal and grounding.
-- Add development controls for signed separation and masked drawing comparisons.
-
-[Scope](dev/planning/vnext/V17_DRAWING_QUALITY_PLAN.md) · [Evaluation](dev/planning/vnext/V17_DRAWING_EVALUATION.md)
+[Release notes](docs/releases/v1.7.0.md) · [Drawing study](dev/benchmarks/drawing_quality/ROUND_3.md)
 
 ## v1.6.0 — Drawing review and expressive ink
 

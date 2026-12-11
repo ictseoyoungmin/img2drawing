@@ -8,8 +8,8 @@ The [v1.7.0 drawing quality plan](V17_DRAWING_QUALITY_PLAN.md) and the
 [matched study](../../benchmarks/drawing_quality/STUDY_1_7_0_DEV0.md).
 A [second study](../../benchmarks/drawing_quality/ROUND_2.md) also missed the
 threshold. The [third study](../../benchmarks/drawing_quality/ROUND_3.md)
-passed the scoped drawing and reproducibility checks. Review the dev2
-changes for release. Preserve the evidence that the portrait tied, including
+passed the scoped drawing and reproducibility checks. The v1.7.0 manifest
+selects these changes for publication after main CI. Preserve the evidence that the portrait tied, including
 the tradeoff between cheek modelling and light hair. If the drawing guidance
 or renderer changes again, use fresh subjects for any new confirmatory claim.
 See [STATUS.md](STATUS.md) for progress.

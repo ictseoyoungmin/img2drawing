@@ -6,10 +6,11 @@ Updated: 2026-12-12
 PUBLISHED STABLE:   v1.6.0 · actual tag and four uploaded assets observed
 PUBLISHED TAG:      v1.6.0 · 5879292689b93ca51757e37227a2d1ccc38cb718
 PREVIOUS TAG:       v1.5.1 · 566a3ca404b453920852d1e3919faaa8476e04fb
-CURRENT SOURCE:     1.7.0.dev2
+SELECTED RELEASE:   v1.7.0 · awaiting main CI and publication
+CURRENT SOURCE:     1.7.0
 CURRENT RENDERER:   img2drawing-pencil/11 default · normalized graphite v1/v2/v3 and opt-in mixed-media v1/v2/v3
 RENDERER POLICY:    one engine · immutable per-session material contracts · no automatic migration or v12
-CURRENT WORK:       v1.7.0 · paired drawing checks passed · release review pending
+CURRENT WORK:       v1.7.0 · local edit comparisons and replay
 S01 DESIGN:         CLOSED · historical v11 quality-control design
 S02 INSTRUCTIONS:   CLOSED · historical anti-normalization implementation; further proof was user-accepted
 S03 CAMPAIGN:      PASS / USER_ACCEPTED · class runs remain NOT_RUN; historical gate, not v1.4 comparison
@@ -17,7 +18,7 @@ S04 CLASSIFICATION: CLOSED / NO RENDERER CHANGE · historical v11 campaign
 R1 REFACTOR:        CLOSED · one session/render/timelapse architecture; v11 golden preserved
 S05 REPLAY BOUNDARY: CLOSED by R1 · historical v9/v10 exact authority: img2drawing==1.0.3
 GRAPH CLEANUP:      Slice A–E CLOSED; conditional mixed-media leaves are governed by the same graph checks
-PACKAGE VERSION:    1.7.0.dev2
+PACKAGE VERSION:    1.7.0
 HISTORICAL REPLAY:  existing release tags/freezes remain immutable pixel authority
 MAIN RELEASE CI:    v1.6.0 · PASS · 48789654362
 PUBLISH WORKFLOW:   .github/workflows/publish-release.yml
@@ -37,14 +38,20 @@ Authority is intentionally split by purpose:
 
 `ROADMAP.md` may explain why a state exists, but it must not silently override this file's current-state label. If the two diverge, update them in the same bounded documentation slice; do not create a second current-state truth.
 
-## v1.7.0 development · paired drawing checks passed
+## Selected v1.7.0 release
+
+The [manifest](../../release/publish/v1.7.0.json) selects the
+[contract](../../release/vnext/CONTRACT_FREEZE_V1_7_0.json) and
+[release notes](../../../docs/releases/v1.7.0.md) for publication after main CI.
+Verify the tag and all four downloads against the tested merge.
+
+## v1.7.0 drawing studies
 
 See the [design](V17_DRAWING_QUALITY_PLAN.md) and [evaluation protocol](V17_DRAWING_EVALUATION.md).
 The [paired study](../../benchmarks/drawing_quality/STUDY_1_7_0_DEV0.md)
 recorded zero wins, one tie and three losses for 1.7.0.dev0. All eight attempts
 met their budgets. No confirmed critical defect was recorded. The candidate
-missed the predeclared visual threshold. Keep the stable README and tag.
-Retain the observed sessions for diagnosis and use fresh cases to test a successor.
+missed the predeclared visual threshold. The next study used fresh subjects.
 
 The [second study](../../benchmarks/drawing_quality/ROUND_2.md) recorded
 one win, two ties and one loss for 1.7.0.dev1. The cloth and metal study
@@ -56,12 +63,13 @@ The second study kept the quality release on hold.
 The [third study](../../benchmarks/drawing_quality/ROUND_3.md) met the scoped
 criteria for 1.7.0.dev2. Three wins, one portrait tie, zero losses and no
 confirmed critical defects. All eight selected previews matched fresh proofs
-and all 192 replay checks passed. Keep the darker braid as a known limitation.
-Review release scope separately before changing the stable version.
+and all 192 replay checks passed. The portrait tied partly because
+the dark braid merged into the shirt. The README shows a later correction to
+69 hair strokes. Neither the correction nor the display watermark was scored.
 
 The opt-in comparison accepts prepared receipts. Signed separation stays in the
 development harness. The [development target](../../release/development/v1.7.0.dev2.json)
-does not authorize publication. v1.6.0 remains the stable release.
+remains a historical record of the comparison build.
 
 ## Published v1.6.0 release
 
