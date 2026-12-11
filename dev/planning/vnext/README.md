@@ -37,7 +37,7 @@ Historical records may describe a state that was true at the time they closed. T
 ## Current work
 
 [GitHub Release v1.6.0](https://github.com/ictseoyoungmin/img2drawing/releases/tag/v1.6.0)
-is selected for publication after successful main CI. See the [study](V16_DRAWING_REVIEW.md),
+is the latest published stable version. See the [study](V16_DRAWING_REVIEW.md),
 [release notes](../../../docs/releases/v1.6.0.md) and [release status](STATUS.md).
 
 [**GitHub Release v1.5.1**](https://github.com/ictseoyoungmin/img2drawing/releases/tag/v1.5.1)

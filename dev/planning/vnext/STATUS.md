@@ -3,14 +3,13 @@
 Updated: 2026-12-11
 
 ```text
-PUBLISHED STABLE:   v1.5.1 · actual tag and four uploaded assets observed
-PUBLISHED TAG:      v1.5.1 · 566a3ca404b453920852d1e3919faaa8476e04fb
-PREVIOUS TAG:       v1.5.0 · 94770798cee2838d4378fe9eb77f96f18085fa72
-SELECTED RELEASE:   v1.6.0 · awaiting promoted-main CI and publication
+PUBLISHED STABLE:   v1.6.0 · actual tag and four uploaded assets observed
+PUBLISHED TAG:      v1.6.0 · 5879292689b93ca51757e37227a2d1ccc38cb718
+PREVIOUS TAG:       v1.5.1 · 566a3ca404b453920852d1e3919faaa8476e04fb
 CURRENT SOURCE:     1.6.0
 CURRENT RENDERER:   img2drawing-pencil/11 default · normalized graphite v1/v2/v3 and opt-in mixed-media v1/v2/v3
 RENDERER POLICY:    one engine · immutable per-session material contracts · no automatic migration or v12
-CURRENT WORK:      v1.6.0 · drawing review, authoring and replay
+CURRENT WORK:      v1.6.0 · drawing review and expressive ink release complete
 S01 DESIGN:         CLOSED · historical v11 quality-control design
 S02 INSTRUCTIONS:   CLOSED · historical anti-normalization implementation; further proof was user-accepted
 S03 CAMPAIGN:      PASS / USER_ACCEPTED · class runs remain NOT_RUN; historical gate, not v1.4 comparison
@@ -20,9 +19,9 @@ S05 REPLAY BOUNDARY: CLOSED by R1 · historical v9/v10 exact authority: img2draw
 GRAPH CLEANUP:      Slice A–E CLOSED; conditional mixed-media leaves are governed by the same graph checks
 PACKAGE VERSION:    1.6.0
 HISTORICAL REPLAY:  existing release tags/freezes remain immutable pixel authority
-MAIN RELEASE CI:    v1.5.1 · PASS · 48776365849
+MAIN RELEASE CI:    v1.6.0 · PASS · 48789654362
 PUBLISH WORKFLOW:   .github/workflows/publish-release.yml
-PUBLISH STATE:      v1.5.1 · published · 48776763442
+PUBLISH STATE:      v1.6.0 · published · 48790785167
 ```
 
 ## Authority contract
@@ -38,12 +37,24 @@ Authority is intentionally split by purpose:
 
 `ROADMAP.md` may explain why a state exists, but it must not silently override this file's current-state label. If the two diverge, update them in the same bounded documentation slice; do not create a second current-state truth.
 
-## Selected v1.6.0 release
+## Published v1.6.0 release
 
-The [review and measurements](V16_DRAWING_REVIEW.md) describe one reference study and
-synthetic regression tests. The stable [manifest](../../release/publish/v1.6.0.json)
-selects the [contract](../../release/vnext/CONTRACT_FREEZE_V1_6_0.json) for publication
-after successful CI on the merged commit. Verify the tag and all four downloads separately.
+- [PR #131](https://github.com/ictseoyoungmin/img2drawing/pull/131) merged as
+  [5879292](https://github.com/ictseoyoungmin/img2drawing/commit/5879292689b93ca51757e37227a2d1ccc38cb718).
+  [Main CI](https://github.com/ictseoyoungmin/img2drawing/actions/runs/48789654362)
+  passed 1,033 active tests, 49 runtime checks and 219 Pillow 13 checks. These sets overlap.
+- [Publisher 48790785167](https://github.com/ictseoyoungmin/img2drawing/actions/runs/48790785167)
+  published the stable [v1.6.0 release](https://github.com/ictseoyoungmin/img2drawing/releases/tag/v1.6.0)
+  on 2026-12-11 at 22:19:18 Asia/Seoul. The tag targets the tested merge.
+- All four downloads matched their SHA-256 digests. The contract and 146 standalone
+  skill files match the tag. The wheel and source archive match all 87 runtime files.
+- The published wheel and standalone skill both reopened the 1,538-action session
+  and reproduced the canonical PNG. The wheel passed 145 focused cases on both
+  Pillow 12.3 and 13.0. Both reproduced seven viewport crops and the drawings
+  at actions 710, 1,114 and 1,538. See the [study and limits](V16_DRAWING_REVIEW.md).
+- The [README timelapse](../../../docs/media/img2drawing-1.6.0.gif) was served as
+  an animation. The installed wheel reproduced all 112 decoded frames on both
+  environments. The featured GIF holds its final frame for three seconds.
 
 ## Published v1.5.1 maintenance release
 
