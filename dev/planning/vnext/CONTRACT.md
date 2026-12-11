@@ -161,7 +161,7 @@ larger requested drawing is not permission to end that larger task.
 
 ## 9. Compatibility and release boundary
 
-Once successful main CI and manifest-driven publication are observed, v1.5.1 is the latest published stable. The manifest and additive freeze define the release contract; the actual GitHub Release, tag, target commit and assets establish publication. Earlier release and development records remain immutable. New sessions default to legacy v11; optional mixed-media and layer contracts extend the existing history. Release notes and `STATUS.md` record bounded mechanical and practical evidence; those observations do not certify general artistic improvement.
+v1.5.1 is the latest published stable. The manifest and additive freeze define the release contract. The GitHub Release, tag, target commit and uploaded assets establish publication. Earlier release and development records remain immutable. New sessions default to legacy v11. Optional mixed-media and layer contracts extend the existing history. Release notes and `STATUS.md` record mechanical and practical evidence. Artistic quality remains subject to visual review.
 
 The deprecated pre-0.6.0rc2 root aliases, `img2drawing.vnext` and `img2drawing.provenance` import paths, and v9/v10 runtime renderer implementations are removed in v1.1.0. Exact historical replay of those renderer identities belongs to `img2drawing==1.0.3`.
 
