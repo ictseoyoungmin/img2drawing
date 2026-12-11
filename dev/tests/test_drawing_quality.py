@@ -140,3 +140,27 @@ def test_decision_thresholds():
     for changed in ({"reference": "A"}, {"calibration": True}, {"eligible": False},
                     {"conditions": "different"}, {"defects": {"candidate": ["bend"]}}):
         assert not qa.decision(winners + [result("D", "candidate", **changed)], mechanics=True)["supported"]
+
+
+@pytest.mark.parametrize("no_ffmpeg", [False, True])
+def test_replay_audits_are_bound_to_both_frozen_drawings(pair, tmp_path, monkeypatch, no_ffmpeg):
+    from dev.benchmarks.drawing_quality.replay import audit_replay, check_audits
+
+    if no_ffmpeg:
+        monkeypatch.setenv("PATH", "")
+    case, key, _ = pair
+    receipt = freeze(pair)
+    audits = [audit_replay(case, key, run, tmp_path / f"export-{i}")
+              for i, run in enumerate(receipt["runs"])]
+    check_audits(receipt, audits[::-1])
+    assert all(a["cursors"] == [0, 1] and a["pixel_work"] == 2 * 72 * 60 * 16
+               and 1 <= a["gif"]["distinct"] <= a["gif"]["decoded"] <= 2 for a in audits)
+    if no_ffmpeg:
+        assert all(a["backend"]["selected"] == "canonical" for a in audits)
+    with pytest.raises(ValueError, match="matching replay"):
+        check_audits(receipt, [audits[0]] * 2)
+    with pytest.raises(FileExistsError):
+        audit_replay(case, key, receipt["runs"][0], tmp_path / "export-0")
+    audits[1]["cursors"][0] = 1
+    with pytest.raises(ValueError, match="changed audit"):
+        check_audits(receipt, audits)

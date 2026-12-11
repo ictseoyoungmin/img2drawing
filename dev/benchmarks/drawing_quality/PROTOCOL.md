@@ -64,3 +64,25 @@ profile, current finish, observed counts and final inspected PNG, and conservati
 checks material presence in the retained drawing. It cannot attest to unseen
 subjects, visible role of every mark, model isolation, clock accuracy or which
 wheel ran on the worker's machine. Record those separately.
+
+## Reproduce a replay audit
+
+Run with the matching installed wheel for each arm. Give each invocation a fresh
+private export directory. Reopening verifies inspection evidence, so retain the
+inspection manifests and original raw drawings alongside the checkpoint.
+
+```python
+from dev.benchmarks.drawing_quality.replay import audit_replay, check_audits
+
+audit = audit_replay(case, key, run, export_directory)
+# After collecting one sealed audit from each arm:
+check_audits(receipt, [first_audit, second_audit])
+```
+
+This sequential reference implementation requests a bounded 24-position sample
+(or all available positions if fewer), re-renders each position and measures
+the final decoded GIF error. Keep decoded and distinct frame counts separate.
+A palette can hide a faint change. Exact per-position hashes come from canonical
+pixels. The fast pencil path can omit per-frame state digests. The final drawing
+must still match the inspected PNG. Keep cross-installation and prior-session
+checks separate. These audits do not establish artistic preference.
