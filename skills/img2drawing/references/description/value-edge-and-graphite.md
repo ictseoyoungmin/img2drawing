@@ -1,7 +1,8 @@
 # Value, edge, and graphite
 
-Value and pencil material should reinforce structure rather than compensate for uncertain
-geometry.
+Read the whole at delivery size. Choose one mismatch, two nearby anchors and
+one relationship to protect, such as a thin light between two dark forms.
+Zoom in to locate its owner. Repair displaced geometry before changing value.
 
 ## Value
 
@@ -29,9 +30,9 @@ An area-average value or total coverage cannot show whether a turning plane has 
 unobserved alternating bright and dark bands. When the whole-form read suggests this problem,
 select an ordered chain of small visible patches along the same observed plane or clump.
 Keep the correspondence explicit, including independently selected subject and canvas boxes.
-Compare the direction and magnitude of adjacent changes, not photographic brightness as an
-absolute drawing target. Keep a real highlight, shadow boundary, or occlusion if the subject
-supports it; do not force every chain to be smooth.
+Compare the direction and magnitude of adjacent changes. If an interior patch
+darkens because a contour entered it, resample inside the plane and check the
+contour separately. Preserve genuine highlights, shadow boundaries and occlusions.
 
 ```python
 from img2drawing.inspection import TonalPatch, inspect_tonal_patches
@@ -119,12 +120,11 @@ every endpoint. A bright highlight alone does not certify natural form.
 
 ### Compare explicit tonal alternatives without applying them
 
-Use `inspect_tonal_proposals` from `img2drawing.authoring` when two or more reviewed stroke
-edits compete. Supply named proposals (`edits`, `retire_ids`, `additions`, `erasures`), named
-ordered chains of `TonalPatch`, and optional explicit `TonalAreaPlan` objects. All alternatives
-share the same blank paper, canonical starting render and reference. The helper returns each
-preview's existing action digest/state/pixel binding, chain relations and area changes; it
-never commits or ranks the candidates. Example:
+For a referenced session, `img2drawing.authoring.inspect_tonal_proposals` compares
+each named alternative independently against the same paper, current drawing,
+reference and patch chains. Use stroke edit mappings (`edits`, `retire_ids`,
+`additions`, `erasures`) or a prepared `ElementEditProposal` per name. A single
+comparison can include both. See the [runnable mixed example](../api/layers-and-exchange.md#compare-tonal-edits).
 
 ```python
 report = inspect_tonal_proposals(session, {"gentle": {"edits": gentle_edits},
@@ -133,10 +133,17 @@ report = inspect_tonal_proposals(session, {"gentle": {"edits": gentle_edits},
     reason=reason, observation_id=oid, plans=(plan,))
 ```
 
-Use 1–4 alternatives, 1–8 chains and at most eight area plans; adjust the explicit
-`max_pixel_work` budget only when warranted. A fresh directory is required. Compare actual
-preview images and evidence, then apply only the chosen exact batch with its base cursor,
-state and action digest. Measurements diagnose, not select artistic correctness.
+Use 1–4 alternatives, 1–8 chains, up to eight optional `TonalAreaPlan` objects
+and a fresh directory. Budget `(alternatives + 2) × width × height ×
+(output_scale × supersample)²` against `max_pixel_work` (default 100,000,000).
+The helper returns preview images, receipts, chain relations and area changes
+without ranking or applying edits. A lighter patch could also mean white ink
+covered a mark. Check the actual action and visible boundary.
+
+Compare the previews at page size. Keep the original if neither option helps.
+For stroke mappings, apply the chosen exact batch with the preview cursor,
+state and action digest guards. For prepared edits, pass the original proposal
+to `apply_element_edits`. Reinspect the full page after applying.
 
 ## Strip inspection of repeated tonal bands
 

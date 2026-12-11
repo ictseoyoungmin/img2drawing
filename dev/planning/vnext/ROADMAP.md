@@ -3,7 +3,7 @@
 Updated: 2026-12-11
 Workflow: Bottleneck · one highest-impact open problem at a time
 
-The proposed [v1.7.0 drawing quality plan](V17_DRAWING_QUALITY_PLAN.md) starts with
+The [v1.7.0 drawing quality plan](V17_DRAWING_QUALITY_PLAN.md) starts with
 open calibration, then tests contact and mixed edit review before freezing the
 [held-out evaluation](V17_DRAWING_EVALUATION.md). Keep release promotion separate.
 See [STATUS.md](STATUS.md) for progress.

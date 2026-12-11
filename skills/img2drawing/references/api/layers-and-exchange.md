@@ -104,6 +104,73 @@ after preparation makes it stale. Preview leaves the session/checkpoint untouche
 is atomic: one invalid or locked member rejects the entire batch. To prepare other explicit
 mixed replacements/deletions, use `prepare_element_edits(session, typed_actions)`.
 
+## Compare tonal edits
+
+This runnable swatch tests a lost light between graphite and ink. It makes
+its own reference and needs no document layers. Replace the synthetic geometry
+and patches with your observations in real work.
+
+```python
+# mixed-tonal-comparison
+from pathlib import Path
+from tempfile import mkdtemp
+from img2drawing import DrawingIntent, DrawingSession, ReferenceAuthority, RenderProfile
+from img2drawing.authoring import (
+    StrokeEdit, apply_element_edits, apply_ink_actions, fineliner,
+    inspect_tonal_proposals, prepare_element_edits,
+)
+from img2drawing.inspection import TonalPatch
+
+out = Path(mkdtemp())
+profile = RenderProfile.mixed_media(96, 64, supersample=2, screentones=False)
+shade = ((8, 32), (24, 32), (40, 32))
+
+def edge(oid, left, kind):
+    return fineliner(((left, 32), (88, 32)), width=8, cap="butt").action(
+        action_id=kind, element_id="edge", kind=kind, observation_id=oid,
+        role="value", source_observation="two marks", reason="place ink endpoint")
+
+def pair(session, left):
+    oid = session.observe("Graphite ends on the left of a separate ink mark")
+    session.draw(shade, stroke_id="shade", observation_id=oid,
+                 tool_overrides={"width": 8, "opacity": .7})
+    apply_ink_actions(session, [edge(oid, left, "ink.add")])
+
+ref = DrawingSession.create(
+    canvas=(96, 64), output_dir=out / "reference", render_profile=profile,
+    intent=DrawingIntent(reference_mode="imaginative", drawing_mode="free_draw"),
+    reference_authority=ReferenceAuthority.imaginative(("two separated marks",)),
+)
+pair(ref, 56)
+ref.render_final(out / "reference.png")
+s = DrawingSession.create(subject=out / "reference.png", output_dir=out / "work",
+                          render_profile=profile)
+pair(s, 38)
+oid = s.observe("Left tip of ink covers the light interval")
+cut = prepare_element_edits(s, [edge(oid, 56, "ink.replace")])
+soft = StrokeEdit("shade", shade, material_overrides={"opacity": .2})
+patches = [TonalPatch(label, box, box) for label, box in (
+    ("shade", (24, 30, 32, 34)), ("light", (46, 30, 52, 34)), ("ink", (64, 30, 72, 34)))]
+report = inspect_tonal_proposals(
+    s, {"soften": {"edits": (soft,)}, "shorten": cut}, {"turn": patches},
+    out / "alternatives", reason="preserve the light", observation_id=oid,
+)
+assert s.drawing_state_hash() == report["base_state_hash"]
+for item in report["proposals"].values():
+    print(item["image"])
+# Fixed test choice. For observed work view both images and the whole page first.
+apply_element_edits(s, cut)
+preview = report["proposals"]["shorten"]["preview"]
+assert s.render_final(out / "checked.png").pixel_sha256 == preview["pixel_sha256"]
+s.inspect(supersample=profile.supersample)
+```
+
+Use a fresh comparison directory. Pass the prepared proposal directly under
+its name. Its actions keep their original observations. The comparison reason
+and observation explain the review. For a recorded residual, bind the actual
+correction to its original observation. Re-prepare after a drawing change.
+Only fresh inspection of committed marks can support a finish.
+
 ## Undo, redo, and retained evidence
 
 `session.undo(steps=1)` and `session.redo(steps=1)` move through action cursors and save

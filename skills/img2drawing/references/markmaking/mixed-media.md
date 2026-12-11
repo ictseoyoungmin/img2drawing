@@ -48,6 +48,11 @@ helps describe the turn, place each stroke individually where the plane changes,
 length and spacing with the observed transition. Avoid automatic hatch fields. Recheck
 the whole figure for false seams or dark bands.
 
+If a reserve closes, check whether a graphite shoulder grew into it or an
+opaque edge overran its stop. In an explicitly mixed drawing, [compare both
+corrections](../api/layers-and-exchange.md#compare-tonal-edits) from one base.
+In ink alone, compare shortening the contact with reshaping the shadow.
+
 Choose a common page phase for adjacent tones that should read continuously. Choose pitch
 relative to final resolution and viewing size, not to a copied reference's dot grid.
 Coverage is an ideal area fraction, not opacity. Dense dots merge and leave smaller

@@ -44,12 +44,14 @@ for surface-value continuity.
 
 ## Dark fabric beside hardware
 
-Follow a lit ridge into the fold. Observe where the light broadens, breaks or dies out as
-the fabric turns away. Preserve the connected dark mass between ridges. Compare nearby
-metal under the same light. A narrow reflection may shift abruptly at a bevel and stop at
-a joint, even where the silhouette continues. Keep the contact shadow separate from the
-reflection. If both materials read as stripes at page size, compare the lengths, edge
-sharpness and interruptions against the observed surfaces before adding texture.
+Follow a lit ridge from its tension point into compression. Where cloth covers
+a hard edge, separate the contact shadow from the reflection. Compare the two
+surfaces under the same light. Try tapering the ridge where it turns away,
+keeping the dark cloth connected. End or shift a sharp glint at the observed
+bevel, even if the silhouette continues. Glossy fabric can also have a hard
+highlight, so check where each light actually breaks. If both surfaces become
+identical stripes at page size, revisit the lengths and endpoints before
+adding texture.
 
 ## Hatch needs a causal owner
 

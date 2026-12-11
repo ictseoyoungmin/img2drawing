@@ -29,11 +29,12 @@ Avoid repeated equal-width bands, opaque cheek ovals and outlines around shadows
 TonalPatch / TonalAreaPlan and prospective edit inspection when the location of the residual is clear.
 Reject a candidate if local continuity improves but the smile, facial width or edge ownership worsens.
 
-In high-contrast ink, first look for the point where a shadow edge dissolves into skin.
-Keep its clearest segment and let paper carry the softer turn. A shadow cast by hair may
-sharpen near a lid and fade over the cheek. Check that the light interval between the marks
-still reads at final size. Shorten or remove a weak accent if it joins the eyelid, extends
-the mouth opening or invents a line across the nose.
+When a shadow cast by hair fades over the cheek, keep the gaze, lid tilt,
+mouth interval and chin turn fixed. Sample the cheek light, turn and shadow
+inside the skin, clear of lashes and outlines. Compare leaving paper open with
+shortening the sharp edge near the lid. If graphite is permitted, also try a
+soft deposit tapering into the light. At final size reject a darker turn that
+joins the eyelid, extends the mouth opening or invents a line across the nose.
 
 ## Scale of evidence
 

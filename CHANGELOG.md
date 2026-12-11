@@ -2,6 +2,15 @@
 
 All notable public changes to `img2drawing` are documented here. Internal development history and older dogfood notes remain in [`dev/CHANGELOG.md`](dev/CHANGELOG.md).
 
+## Unreleased — v1.7.0
+
+- Compare guarded ink and mixed edit proposals alongside existing graphite corrections
+  on the same tonal patches before committing any change.
+- Refine observation of projected contacts, facial planes, hair, cloth, metal and grounding.
+- Add development controls for signed separation and masked drawing comparisons.
+
+[Scope](dev/planning/vnext/V17_DRAWING_QUALITY_PLAN.md) · [Evaluation](dev/planning/vnext/V17_DRAWING_EVALUATION.md)
+
 ## v1.6.0 — Drawing review and expressive ink
 
 - Preview local edits at output resolution with bounded reuse and full-render fallback.

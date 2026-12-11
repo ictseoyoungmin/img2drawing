@@ -36,7 +36,7 @@ Historical records may describe a state that was true at the time they closed. T
 
 ## Current work
 
-The [v1.7.0 design proposal](V17_DRAWING_QUALITY_PLAN.md) focuses on preserving
+The [v1.7.0 development plan](V17_DRAWING_QUALITY_PLAN.md) focuses on preserving
 form, contact and materials across subjects. Its [evaluation protocol](V17_DRAWING_EVALUATION.md)
 separates open calibration, blind comparisons and replay verification.
 

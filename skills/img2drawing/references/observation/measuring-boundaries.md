@@ -93,6 +93,20 @@ reappearance directions. It never estimates hidden distance or contour. The comp
 normalizer must be a nonzero observed reference span. Nonuniform registration is applied
 before computing angles or ratios. No metric certifies anatomy, artistic quality or identity.
 
+### When a narrow gap changes sides
+
+`cross_section` reports unsigned width. A three-pixel gap on the opposite side
+still measures three pixels. Map observed anchors to canvas space and keep the same
+directed axis and boundary order in both views. Check the axis with
+`compare_axes(..., directed=True)` before comparing sides. With unit axis
+`t=(tx,ty)` and visible edge points P then Q, compare the projections of Q−P
+onto `(-ty,tx)` and onto `t` separately. A large along-axis shift can mean you
+sampled different sections. Zero transverse separation can leave an along-axis gap.
+
+If the sign flips, recheck placement and ownership. If both offsets vanish, inspect
+which edge stops there. Only the observed overlap can establish depth order. If
+either edge is hidden, leave the interval unmeasured and check visible reappearance.
+
 Measurement reports can be stored with `session.observe(report.to_dict())` or
 included in the current sheet using
 `session.inspect(measurements=(report,), escalation_reason="check landmark discrepancy")`.

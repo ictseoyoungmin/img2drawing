@@ -70,6 +70,13 @@ Preserve:
 - foreground/background ownership at each handoff;
 - wrist orientation required by the visible contact.
 
+Trace the visible opening between the bent finger and the inside of a handle.
+At each crossing, decide which edge continues and which stops. If the opening
+closes only at page size, shorten or lighten the offending return. If it is
+already on the wrong side in the crop, [check the gap](../observation/measuring-boundaries.md#when-a-narrow-gap-changes-sides)
+and move the responsible segment. Reject a tidier opening that puts the
+finger behind the surface it should cover or separates an observed contact.
+
 When the exact contact is hidden, distinguish the existence of the grip from its invisible local
 shape. You may infer that the hand must continue around, behind, or against the object when the
 visible wrist/object relation depends on it; do not fabricate exact hidden finger placement or

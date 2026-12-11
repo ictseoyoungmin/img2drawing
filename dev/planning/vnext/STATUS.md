@@ -6,10 +6,10 @@ Updated: 2026-12-11
 PUBLISHED STABLE:   v1.6.0 · actual tag and four uploaded assets observed
 PUBLISHED TAG:      v1.6.0 · 5879292689b93ca51757e37227a2d1ccc38cb718
 PREVIOUS TAG:       v1.5.1 · 566a3ca404b453920852d1e3919faaa8476e04fb
-CURRENT SOURCE:     1.6.0
+CURRENT SOURCE:     1.7.0.dev0
 CURRENT RENDERER:   img2drawing-pencil/11 default · normalized graphite v1/v2/v3 and opt-in mixed-media v1/v2/v3
 RENDERER POLICY:    one engine · immutable per-session material contracts · no automatic migration or v12
-CURRENT WORK:      v1.7.0 · design proposal only
+CURRENT WORK:      v1.7.0 · drawing quality development and evaluation
 S01 DESIGN:         CLOSED · historical v11 quality-control design
 S02 INSTRUCTIONS:   CLOSED · historical anti-normalization implementation; further proof was user-accepted
 S03 CAMPAIGN:      PASS / USER_ACCEPTED · class runs remain NOT_RUN; historical gate, not v1.4 comparison
@@ -17,7 +17,7 @@ S04 CLASSIFICATION: CLOSED / NO RENDERER CHANGE · historical v11 campaign
 R1 REFACTOR:        CLOSED · one session/render/timelapse architecture; v11 golden preserved
 S05 REPLAY BOUNDARY: CLOSED by R1 · historical v9/v10 exact authority: img2drawing==1.0.3
 GRAPH CLEANUP:      Slice A–E CLOSED; conditional mixed-media leaves are governed by the same graph checks
-PACKAGE VERSION:    1.6.0
+PACKAGE VERSION:    1.7.0.dev0
 HISTORICAL REPLAY:  existing release tags/freezes remain immutable pixel authority
 MAIN RELEASE CI:    v1.6.0 · PASS · 48789654362
 PUBLISH WORKFLOW:   .github/workflows/publish-release.yml
@@ -37,13 +37,12 @@ Authority is intentionally split by purpose:
 
 `ROADMAP.md` may explain why a state exists, but it must not silently override this file's current-state label. If the two diverge, update them in the same bounded documentation slice; do not create a second current-state truth.
 
-## v1.7.0 design proposal
+## v1.7.0 development
 
-The [design](V17_DRAWING_QUALITY_PLAN.md) and [evaluation protocol](V17_DRAWING_EVALUATION.md)
-are ready for review. Read-only v1.6.0 probes reproduced the ink comparison gap
-and demonstrated the limits of unsigned widths. Implementation, open calibration
-runs and four held-out pairs are NOT_RUN. The package, renderer, public contract
-and release remain at their published v1.6.0 settings.
+See the [design](V17_DRAWING_QUALITY_PLAN.md) and [evaluation protocol](V17_DRAWING_EVALUATION.md).
+The opt-in comparison accepts prepared receipts. Signed separation stays in the
+development harness. The [development target](../../release/development/v1.7.0.dev0.json)
+does not authorize publication. v1.6.0 remains the stable release.
 
 ## Published v1.6.0 release
 

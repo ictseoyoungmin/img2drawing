@@ -22,6 +22,19 @@ not useful context.
 When perspective construction is temporarily helpful, keep it explicitly provisional and retire
 or soften it once the spatial relation is carried by stronger visible/context lines.
 
+## Test the support in perspective
+
+On a receding surface, select two edges known to share that plane. Compare their
+tilts and the separation at a near and a distant section with the reference.
+Check any visible horizon evidence independently. Nearly parallel fragments
+give unstable vanishing points. Preserve their observed interval changes.
+
+For a chair on paving, locate the visible feet against adjacent joints and
+follow the cast shadow from each visible contact. Stop a paving joint at the
+foot it passes behind. Reject a cleaner grid that makes the chair float.
+At page size, soften distant marks that overpower the support unless the
+reference or intended emphasis calls for that contrast.
+
 Do not add background texture while feet, support, or major spatial relations remain
 uncertain. Context should clarify scale, depth, and grounding with the smallest sufficient
 set of marks.

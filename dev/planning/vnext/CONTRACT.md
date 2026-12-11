@@ -2,6 +2,10 @@
 
 Status: **CURRENT MAIN INVARIANTS**
 
+The [1.7.0.dev0 snapshot](../../release/development/CONTRACT_FREEZE_V1_7_0_DEV0.json)
+retains the published rendering contracts. A prepared element proposal is detached
+evidence. Comparison cannot commit it or close a correction.
+
 The [v1.6.0 freeze](../../release/vnext/CONTRACT_FREEZE_V1_6_0.json) records review and authoring APIs.
 The preview cache is disposable. Only a fresh inspection supports a finish.
 Observed contour comparisons accept explicit visible intervals and never generate marks.
