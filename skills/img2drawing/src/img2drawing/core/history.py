@@ -300,6 +300,15 @@ def _reduce_layer_record(document, item, elements, seen_layer_ids):
 def _document_after_element(document, item: CanvasAction):
     """Validate ownership/locks before geometry mutates; return immutable next state."""
     kind, payload = item.action, item.payload
+    # v1.5.0 layered splits appended the second fragment. Only replay an
+    # insertion when the new action explicitly recorded its position.
+    after_id = payload.get("layer_insert_after")
+    if "layer_insert_after" in payload:
+        metadata = (item.provenance or {}).get("metadata") or {}
+        if (document is None or kind != "stroke.add" or not isinstance(after_id, str)
+                or metadata.get("split_fragment") != "second"
+                or metadata.get("geometry_edited_from") != after_id):
+            raise ValueError("layer_insert_after requires a matching layered split source")
     if document is None:
         if "layer_id" in payload:
             raise ValueError("element layer routing requires an enabled layer document")
@@ -308,7 +317,7 @@ def _document_after_element(document, item: CanvasAction):
         if "layer_id" not in payload:
             raise ValueError("layered additions require an explicit recorded layer_id")
         sid = payload.get("element_id") if kind == "ink.add" else (payload.get("stroke") or {}).get("stroke_id")
-        return document.add_element(sid, payload["layer_id"])
+        return document.add_element(sid, payload["layer_id"], after_id=after_id)
     if "layer_id" in payload:
         raise ValueError("element layer routing is only valid on additions")
     if kind == "stroke.replace":
@@ -592,20 +601,33 @@ class CanvasHistory:
                 return stroke
         raise ValueError(f"missing stroke: {stroke_id}")
 
-    def _stroke_identity_exists(self, stroke_id: str) -> bool:
-        requested = str(stroke_id)
+    @staticmethod
+    def _advance_number(number: int, sid: str) -> int:
+        # Explicit IDs can also look like generated hNNNN IDs. Bound integer
+        # parsing to plausible action counts and treat longer names as labels.
+        if (isinstance(sid, str) and sid.startswith("h") and 5 <= len(sid) <= 20
+                and sid.isascii() and sid[1:].isdigit()):
+            number = max(number, int(sid[1:]))
+        return number + 1
+
+    def _stroke_identity(self, requested: str | None, *, replacing: str | None = None) -> tuple[str, int]:
+        """Choose an unused ID and advance the hint only after a successful append."""
         if self.media_contract == MIXED_HISTORY_CONTRACT:
-            return requested in self._mixed_replay_at(self.cursor).seen
-        for item in self.actions[: self.cursor]:
-            if item.action == "stroke.add":
-                if str((item.payload.get("stroke") or {}).get("stroke_id")) == requested:
-                    return True
-            elif item.action == "stroke.replace":
-                if str((item.payload.get("stroke") or {}).get("stroke_id")) == requested:
-                    return True
-            elif item.action in INK_ACTION_KINDS and item.payload.get("element_id") == requested:
-                return True
-        return False
+            used = self._mixed_replay_at(self.cursor).seen
+        else:
+            used = {str(item.payload["stroke"]["stroke_id"])
+                    for item in self.actions[:self.cursor]
+                    if item.action in {"stroke.add", "stroke.replace"}}
+        number = self._next_id
+        if requested:
+            if requested != replacing and requested in used:
+                prefix = "replacement " if replacing is not None else ""
+                raise ValueError(f"{prefix}stroke_id already exists: {requested}")
+            return requested, self._advance_number(number, requested)
+        # Explicit IDs, retired strokes, and ink share the same namespace.
+        while f"h{number:04d}" in used:
+            number += 1
+        return f"h{number:04d}", number + 1
 
     def _mixed_replay_at(self, limit: int, *, validate_recipes=False) -> MixedReplayState:
         # Cache only owned immutable records. A low-level caller may replace or
@@ -672,14 +694,15 @@ class CanvasHistory:
     def add_stroke(self, stroke: Stroke, *, stroke_id: str | None = None,
                    provenance: dict[str, Any] | None = None, layer_id: str | None = None) -> str:
         s = deepcopy(stroke).cleaned()
-        sid = stroke_id or s.stroke_id or f"h{self._next_id:04d}"
-        if self._stroke_identity_exists(sid):
-            raise ValueError(f"stroke_id already exists: {sid}")
+        sid, next_id = self._stroke_identity(stroke_id or s.stroke_id)
         s.stroke_id = sid
         selected_layer = self._addition_layer(layer_id, provenance)
         payload = {"stroke": _persisted_stroke(s)}
         if selected_layer is not None:
             payload["layer_id"] = selected_layer
+            metadata = (provenance or {}).get("metadata") or {}
+            if metadata.get("split_fragment") == "second":
+                payload["layer_insert_after"] = metadata.get("geometry_edited_from")
         self._append(
             "stroke.add",
             payload,
@@ -689,7 +712,7 @@ class CanvasHistory:
             tool_state=deepcopy(s.tool_state),
             provenance=provenance,
         )
-        self._next_id += 1
+        self._next_id = next_id
         return sid
 
     def replace_stroke(
@@ -702,9 +725,7 @@ class CanvasHistory:
     ) -> str:
         _require_editable_graphite(self._current_stroke(stroke_id))
         s = deepcopy(replacement).cleaned()
-        sid = new_stroke_id or s.stroke_id or f"h{self._next_id:04d}"
-        if sid != stroke_id and self._stroke_identity_exists(sid):
-            raise ValueError(f"replacement stroke_id already exists: {sid}")
+        sid, next_id = self._stroke_identity(new_stroke_id or s.stroke_id, replacing=stroke_id)
         s.stroke_id = sid
         self._append(
             "stroke.replace",
@@ -715,7 +736,7 @@ class CanvasHistory:
             tool_state=deepcopy(s.tool_state),
             provenance=provenance,
         )
-        self._next_id += 1
+        self._next_id = next_id
         return sid
 
     def replace_segment(
@@ -751,7 +772,10 @@ class CanvasHistory:
         }
         # Apply once before recording so invalid splices fail without mutating history.
         probe = CanvasAction(0, "stroke.segment_replace", stage or current.stage or "unspecified", payload, provenance=provenance)
-        _replay_segment_replace(current, probe)
+        spliced = _replay_segment_replace(current, probe)
+        if self.media_contract == MIXED_HISTORY_CONTRACT:
+            from ..render.mixed import validate_mixed_stroke
+            validate_mixed_stroke(spliced)
         self._append(
             "stroke.segment_replace",
             payload,
@@ -991,13 +1015,13 @@ class CanvasHistory:
         h.actions = actions
         h.cursor = max(0, min(int(data.get("cursor", len(actions))), len(actions)))
         h._legacy_inline_pressure = legacy_inline_pressure
-        ids = []
+        # A branch may retain h0001 and h0004 while dropping h0002 and
+        # h0003. The action count alone cannot recover the next free number.
         for a in actions:
             if a.action in {"stroke.add", "stroke.replace"}:
                 sid = a.payload.get("stroke", {}).get("stroke_id")
                 if sid:
-                    ids.append(sid)
-        h._next_id = len(ids) + 1
+                    h._next_id = h._advance_number(h._next_id, sid)
         if h.media_contract is None:
             if any(a.action.startswith("ink.") for a in actions):
                 raise ValueError("ink actions require an explicit mixed history contract")

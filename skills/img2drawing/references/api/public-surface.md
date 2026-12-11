@@ -64,6 +64,9 @@ session = DrawingSession.create(subject="subject.png", output_dir="out", intent=
 The Agent must observe the current subject and author all geometry from that task. Do not
 copy coordinates from documentation or unrelated runs.
 
+For large pages, check `session.render_profile.estimate_timelapse(session.history_cursor)`
+and the [sampling and budget guide](../output/render-profile-and-replay.md) before export.
+
 ## Specialized public namespaces
 
 Do not widen the root merely because a utility is public. Import specialized tools from the

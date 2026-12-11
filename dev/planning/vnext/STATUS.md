@@ -1,15 +1,15 @@
 # img2drawing current status
 
-Updated: 2026-11-28
+Updated: 2026-12-11
 
 ```text
 PUBLISHED STABLE:   v1.5.0 · actual tag and four uploaded assets observed
-SELECTED RELEASE:   v1.5.0 · published; earlier release records remain immutable
-RELEASE TAG:        v1.5.0 · 94770798cee2838d4378fe9eb77f96f18085fa72
-CURRENT SOURCE:     1.5.0 · optional layered editing and exchange
+SELECTED RELEASE:   v1.5.1 · editing and replay reliability
+PREVIOUS TAG:       v1.5.0 · 94770798cee2838d4378fe9eb77f96f18085fa72
+CURRENT SOURCE:     1.5.1 · maintenance
 CURRENT RENDERER:   img2drawing-pencil/11 default · normalized graphite v1/v2/v3 and opt-in mixed-media v1/v2/v3
 RENDERER POLICY:    one engine · immutable per-session material contracts · no automatic migration or v12
-CURRENT WORK:      v1.5.0 S01–S07 CLOSED · practical evidence and actual publication recorded
+CURRENT WORK:      v1.5.1 · release verification
 S01 DESIGN:         CLOSED · historical v11 quality-control design
 S02 INSTRUCTIONS:   CLOSED · historical anti-normalization implementation; further proof was user-accepted
 S03 CAMPAIGN:      PASS / USER_ACCEPTED · class runs remain NOT_RUN; historical gate, not v1.4 comparison
@@ -17,11 +17,11 @@ S04 CLASSIFICATION: CLOSED / NO RENDERER CHANGE · historical v11 campaign
 R1 REFACTOR:        CLOSED · one session/render/timelapse architecture; v11 golden preserved
 S05 REPLAY BOUNDARY: CLOSED by R1 · historical v9/v10 exact authority: img2drawing==1.0.3
 GRAPH CLEANUP:      Slice A–E CLOSED; conditional mixed-media leaves are governed by the same graph checks
-PACKAGE VERSION:    1.5.0
+PACKAGE VERSION:    1.5.1
 HISTORICAL REPLAY:  existing release tags/freezes remain immutable pixel authority
-MAIN RELEASE CI:    SUCCESS · run 46061608993 at the tagged main SHA
+MAIN RELEASE CI:    v1.5.1 pending promoted-main results
 PUBLISH WORKFLOW:   .github/workflows/publish-release.yml
-PUBLISH STATE:      PUBLISHED · workflow 46061846831 SUCCESS · four assets uploaded
+PUBLISH STATE:      v1.5.1 selected pending GitHub publication
 ```
 
 ## Authority contract
@@ -36,6 +36,12 @@ Authority is intentionally split by purpose:
 4. release tags, freezes, manifests, and release notes — immutable historical release authority.
 
 `ROADMAP.md` may explain why a state exists, but it must not silently override this file's current-state label. If the two diverge, update them in the same bounded documentation slice; do not create a second current-state truth.
+
+## v1.5.1 maintenance
+
+[Release notes](../../../docs/releases/v1.5.1.md) describe the editing and replay fixes,
+the 19-case public regression suite, and compatibility limits. Publication is determined
+by the GitHub Release and its tag and assets after successful main CI.
 
 ## Published v1.5.0 release checkpoint
 

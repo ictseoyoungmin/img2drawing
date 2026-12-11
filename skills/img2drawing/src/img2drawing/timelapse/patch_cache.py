@@ -56,12 +56,14 @@ class PatchCache:
         profile_payload = asdict(self.profile)
         if not self.profile.contact_width_control:
             profile_payload.pop("contact_width_control")
-        # Preserve the v11 cache key for the unchanged legacy contact profile.
+        # Omit unused material flags on legacy contact profiles.
         if not self.profile.opacity_normalized:
             profile_payload.pop("opacity_normalized")
         self.cache_contract = dict(cache_contract or {})
         self._meta = {
             "schema": CACHE_SCHEMA,
+            # Contact bounds clip the patch at the working canvas edge.
+            "hi_size": self.hi_size,
             "scale": self.scale,
             "supersample": self.supersample,
             "graphite": self.graphite,

@@ -2,6 +2,19 @@
 
 All notable public changes to `img2drawing` are documented here. Internal development history and older dogfood notes remain in [`dev/CHANGELOG.md`](dev/CHANGELOG.md).
 
+## v1.5.1 — Editing and replay reliability
+
+- Preserve verified timelapse bundles across failed retries. Protect unrelated files and
+  include working dimensions in Fast graphite cache keys.
+- Add `RenderProfile.estimate_timelapse()` to plan endpoint-inclusive sampling and pixel work.
+- Allocate fresh IDs after branching and resuming. Validate corrections against the inspected
+  action range and reject invisible finishes and over-budget graphite splices.
+- Keep new layered split fragments adjacent, track replacements in semantic groups and charge
+  local graphite erasers by their working bounds.
+- Validate XML layer names and support OpenRaster delivery on filesystems without hard links.
+
+See the [release notes](docs/releases/v1.5.1.md) for compatibility and verification details.
+
 ## v1.5.0 — Optional layered editing and exchange
 
 Selected for manifest-driven publication after successful main CI.

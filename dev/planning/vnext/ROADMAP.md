@@ -1,9 +1,13 @@
 # img2drawing roadmap
 
-Updated: 2026-11-28
+Updated: 2026-12-11
 Workflow: Bottleneck · one highest-impact open problem at a time
 
-Current release: published v1.5.0 optional layered editing and exchange.
+The current maintenance target is v1.5.1. It addresses persistence, layer editing,
+render budgets and verified export while preserving the v11 default.
+[Patch scope](../../../docs/releases/v1.5.1.md) · [Publication status](STATUS.md).
+
+Previous release: published v1.5.0 optional layered editing and exchange.
 S01–S07 are complete with measured exchange/artwork limits and actual tag/asset observation.
 The [bounded design and S01–S07 acceptance criteria](V15_LAYERED_EDITING_PLAN.md) preserve the
 simple drawing path and add optional native editing and exchange. `STATUS.md` records current

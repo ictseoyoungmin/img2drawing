@@ -1,0 +1,18 @@
+{
+  "source_commit": "94770798cee2838d4378fe9eb77f96f18085fa72",
+  "numpy": "2.3.5",
+  "pillow": [
+    "12.3.0",
+    "13.0.0"
+  ],
+  "overrides": {
+    "render/synthetic-paper": "cff3ad3273dc2a3af2c285c5fd2e010aaf327e89be92b325eca27439315ed9a1",
+    "render/synthetic-scale2": "1b27b9a53b46e693833bb4af823145d6ab54de24055e8dbec6068c1041b69269",
+    "session/final": "0542654810750c6a2befbb59806ea9224605608872f70d1968ff27d8269bf70e",
+    "session/inspect-raw": "a897ee5a7f9316d1c57cbdf7d6863dbf6eb6d98d807b4bcd7af556b8d92d1d92",
+    "session/timelapse-canonical-final": "0542654810750c6a2befbb59806ea9224605608872f70d1968ff27d8269bf70e",
+    "session/timelapse-canonical-frames": "01486987b1052be209e39fc54b9940df72c8b0da7b50e1b717d043334dbcd099",
+    "session/timelapse-fast-frames": "ec862630f4bb0028581dbb89c4dd1ba52c9ed0f9fc633995f51303ca446d9c2f",
+    "session/timelapse-final": "0542654810750c6a2befbb59806ea9224605608872f70d1968ff27d8269bf70e"
+  }
+}

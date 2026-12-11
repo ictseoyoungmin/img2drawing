@@ -36,6 +36,9 @@ Historical records may describe a state that was true at the time they closed. T
 
 ## Current work
 
+**GitHub Release v1.5.1** is selected for the [maintenance patch](../../../docs/releases/v1.5.1.md).
+Check `STATUS.md` and the actual release for publication.
+
 **GitHub Release v1.5.0** is the observed publication authority for
 [optional layered editing](V15_LAYERED_EDITING_PLAN.md). S01–S07 are CLOSED:
 the real manga, portable native/replay and actual Krita checks have scoped results and limits;
