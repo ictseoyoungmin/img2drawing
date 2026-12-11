@@ -173,23 +173,25 @@ def _derive(session, groups, records=(), plan_id=None):
                        "depends_on":list(g.depends_on), "signature":signature,
                        "review_required":bool(reasons), "reasons":reasons,
                        "unassigned_split_ids":[]}
-    # A split creates a new explicit stroke. Do not silently inherit membership.
-    # Flag unassigned fragments of grouped strokes until the agent redeclares them.
-    actions_by_seq = {a.seq:a for a in session._agent.history.actions[:session.history_cursor]}
-    for cid, stroke in ir.items():
-        if isinstance(stroke, InkElement):
+    # Walk original split events in order. A replacement with a new ID has its
+    # own creation record, so looking up only current IDs loses the split.
+    # Track ancestry separately from declared membership, including nested splits.
+    lineage = dict(owner)
+    for creation in session._agent.history.actions[:session.history_cursor]:
+        if creation.action != "stroke.add":
             continue
-        # Use creation provenance, not the latest mutable tool metadata. A split
-        # fragment can itself be edited without losing its original declaration.
-        creation = actions_by_seq[index[cid].created_seq]
         metadata = (creation.provenance or {}).get("metadata") or {}
-        if cid in owner or metadata.get("split_fragment") != "second":
+        if metadata.get("split_fragment") != "second":
+            continue
+        fragment = _resolve(index, creation.payload["stroke"]["stroke_id"])
+        if fragment is None or fragment.element_id in owner:
             continue
         source = metadata.get("geometry_edited_from")
         parent = _resolve(index, source) if isinstance(source, str) else None
-        if parent is not None and parent.element_id in owner:
-            row = output[owner[parent.element_id]]
-            row["unassigned_split_ids"].append(cid)
+        if parent is not None and parent.element_id in lineage:
+            gid = lineage[fragment.element_id] = lineage[parent.element_id]
+            if fragment.status == "current":
+                output[gid]["unassigned_split_ids"].append(fragment.element_id)
     # Fold split issues into the fingerprint and propagate invalidation in order.
     for gid in order:
         row = output[gid]

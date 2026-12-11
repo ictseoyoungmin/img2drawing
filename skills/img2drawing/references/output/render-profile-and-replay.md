@@ -31,6 +31,25 @@ Do not change the persisted profile between inspection and export merely to impr
 
 ## Timelapse export
 
+Plan the sampling interval before exporting. You can also call this method on a proposed
+profile before session creation, using the expected number of actions.
+
+```python
+plan = session.render_profile.estimate_timelapse(session.history_cursor, every_n=4)
+print(plan["frame_count"], plan["pixel_work"], plan["minimum_every_n"])
+```
+
+The default pixel budget is 20,000,000. Work per frame equals canvas width × height ×
+`(output_scale * supersample) ** 2`. A 1024×1536 page at scale 1 and supersample 4
+needs 50,331,648 working pixels for just two endpoints. In a new mixed drawing,
+`RenderProfile.mixed_media(1024, 1536, supersample=2)` needs 12,582,912 for those
+two frames. Keep the persisted profile for an existing session.
+
+If `within_budget` is false, use at least `minimum_every_n` in every_n mode if that
+sampling meets the delivery goal. A value of None means no interval can fit even
+the required endpoints. Explicitly set a suitable `max_pixel_work` when warranted.
+The estimate does not predict GIF bytes or per-frame composition work.
+
 There is exactly one timelapse operation:
 
 ```python
@@ -126,11 +145,16 @@ location, outputs, environment/dependency instructions and replay manifest toget
 discoverable project directory. Document commands from the stated working directory, and test
 them when feasible. Do not imply that a PNG alone contains the drawing history.
 
-The pixel-work error reports the required work and budget before writing output. Increase
-`every_n` or explicitly choose a larger budget when warranted; both endpoints remain included.
-If the fast GIF's global palette fails final-frame fidelity, export retries with local frame
-palettes under the persisted profile and the same tolerance. If that still fails, no unvalidated
-GIF is returned; report the measured error and retain the independent final PNG.
+Use a fresh output folder when upgrading an older replay that lacks managed file hashes.
+A new export stages its files and verifies the GIF before publishing the manifest last.
+Only unchanged files identified by the previous manifest can be replaced or pruned.
+`clean=False` retains unused managed files. An aborted export can still warm the cache.
+If a device failure interrupts publication, preserve any remaining `.img2drawing-publish`
+directory for recovery. Export to a new location while inspecting the previous bundle.
+
+If the Fast GIF's global palette fails final-frame fidelity, export retries with local frame
+palettes under the persisted profile and the same tolerance. If that fails, report the error
+and use `session.render_final()` for an independent PNG at a new location.
 
 For long exports, pass `progress=callback` to `session.export_timelapse()`. The callback
 receives dictionaries with `phase` (`render`, `encode`, `verify`, or `retry`) and `completed`/`total` sampled
@@ -144,9 +168,8 @@ If FFmpeg's global-palette fast GIF fails final-frame fidelity, the exporter
 re-reads the exact delta pack and encodes each frame with its own local palette.
 The decoder, quantizer, and GIF writer consume **one frame at a time**; they do
 not retain a list of decoded or indexed frames and do not spool a PNG sequence.
-The canonical GIF writer also streams its input PNG frames. The final GIF is
-atomically replaced after encoding, then verified against the independent
-canonical final PNG using the unchanged tolerance and file-size budget.
+The canonical GIF writer also streams its input PNG frames. The staged GIF is verified against the independent
+canonical final PNG using the unchanged tolerance and file-size budget before publication.
 
 The manifest's authoritative GIF hash is `gif.sha256`; the fast encoding
 record's `gif_sha256` refers to the **same final file**. An unsuccessful FFmpeg

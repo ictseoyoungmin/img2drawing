@@ -99,11 +99,11 @@ def _render_working_image(
         for stroke in ordered:
             if is_eraser(stroke):
                 if budget is not None:
-                    budget.reserve(hi_size[0] * hi_size[1])
                     budget.lift()
                 erase(
                     graphite_canvas, stroke, factor=factor, hi_size=hi_size,
                     tooth=tooth, paper_scale=paper_scale, paper_seed=paper_seed,
+                    reserve_work=budget.reserve if budget is not None else None,
                     allow_pressure_lift=renderer_version in (PRESSURE_LIFT_CONTRACT.renderer_version, CONTACT_WIDTH_CONTRACT.renderer_version),
                 )
                 continue

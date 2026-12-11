@@ -46,7 +46,9 @@ Normal is the supported blend mode; other modes are rejected. Groups are isolate
 New marks use the active paint layer. To choose a destination per call, pass `layer_id=`
 to `draw`, items in `draw_many`, `erase_path`, or `apply_ink_actions`. Ink preview accepts
 the same route; its action digest binds that choice. Replacements preserve membership.
-Split fragments inherit their source layer. Erasers lift earlier graphite in their own
+New split fragments inherit their source layer and stay next to their source in
+paint order. Use v1.5.1 or later to resume these anchored splits. Older splits retain
+their recorded order. Erasers lift earlier graphite in their own
 paint layer and do not remove ink or marks in other layers. White ink remains paint.
 
 `delete_layer(id)` only accepts empty inactive nodes. Move/delete content and select another

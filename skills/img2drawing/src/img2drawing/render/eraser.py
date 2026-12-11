@@ -221,7 +221,8 @@ def _lift_alpha(alpha: np.ndarray, footprint: np.ndarray, *, stroke: Stroke,
 
 def erase(graphite_canvas: Image.Image, stroke: Stroke, *, factor: float,
           hi_size: tuple[int, int], tooth: float, paper_scale: float,
-          paper_seed: int, allow_pressure_lift: bool = False) -> tuple[int, int, int, int] | None:
+          paper_seed: int, allow_pressure_lift: bool = False,
+          reserve_work=None) -> tuple[int, int, int, int] | None:
     """Apply one ordered pass in place and return its supersampled bounds."""
 
     if profile_from_stroke(stroke) is not None:
@@ -237,6 +238,9 @@ def erase(graphite_canvas: Image.Image, stroke: Stroke, *, factor: float,
     dynamic = stroke if profiled else eraser_hand_dynamics(stroke)
     _, hardness, _ = _eraser_material(dynamic)
     bounds = _eraser_bounds(dynamic, factor, hi_size, hardness)
+    if reserve_work is not None:
+        # Charge the affected rectangle before allocating its footprint.
+        reserve_work((bounds[2] - bounds[0]) * (bounds[3] - bounds[1]))
     footprint = (Image.fromarray(_profiled_footprint(dynamic, factor, bounds, hardness), mode="L")
                  if profiled else _eraser_footprint(dynamic, factor, bounds, hardness))
     region = graphite_canvas.crop(bounds)

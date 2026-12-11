@@ -9,10 +9,12 @@ last frame matches it pixel-for-pixel.
 from __future__ import annotations
 
 import json
+import re
 import shutil
 import time
 from dataclasses import dataclass
 from pathlib import Path
+from tempfile import TemporaryDirectory
 from typing import Any, Callable
 
 from PIL import Image
@@ -54,18 +56,6 @@ def sample_cursors(final_cursor: int, mode: str = "every_n", every_n: int = 4) -
     if cursors[-1] != int(final_cursor):
         cursors.append(int(final_cursor))
     return cursors
-
-
-def _pixel_work(profile: RenderProfile, frame_count: int) -> int:
-    return (
-        frame_count
-        * profile.canvas_width
-        * profile.canvas_height
-        * profile.output_scale
-        * profile.output_scale
-        * profile.supersample
-        * profile.supersample
-    )
 
 
 def _frame_record(history, index: int, cursor: int, **fields: Any) -> dict[str, Any]:
@@ -248,17 +238,106 @@ def _export_fast(history, profile: RenderProfile, output: Path, cursors: list[in
     return frames, Path(encode["gif"]), timing, fast
 
 
-def _clean(output: Path) -> None:
-    """Remove generated artifacts while preserving the persistent ``.cache`` directory."""
+_MANIFEST = "replay_manifest.json"
+_ARTIFACTS = {"canonical_final.png", "canonical_final.render.json",
+              "timelapse.gif", "frames.idp", "palette.png"}
+_FRAME = re.compile(r"frames/frame_[0-9]{4,}_cursor_[0-9]{4,}\.(?:png|render\.json)")
 
+
+def _owned_files(output: Path) -> dict[str, str]:
+    """Only unchanged, previously published files can be replaced or pruned.
+
+    A manifest is data, never an arbitrary list of paths to remove. Older
+    exports lack ownership digests and are preserved for manual relocation.
+    """
+    receipt = output / _MANIFEST
+    if receipt.is_symlink():
+        raise FileExistsError(f"refusing symlink replay manifest: {receipt}")
+    if not receipt.exists():
+        return {}
+    if not receipt.is_file():
+        raise FileExistsError(f"replay manifest is not a regular file: {receipt}")
+    try:
+        record = json.loads(receipt.read_text(encoding="utf-8"))
+        if record["schema"] != REPLAY_EXPORT_SCHEMA:
+            raise ValueError
+        managed = record["managed_sha256"]
+        if not isinstance(managed, dict) or "timelapse.gif" not in managed:
+            raise ValueError
+    except (KeyError, TypeError, ValueError) as exc:
+        raise FileExistsError(
+            f"unrecognized or legacy replay manifest: {receipt}. Use a new output directory."
+        ) from exc
+    owned = {_MANIFEST: sha256_file(receipt)}
+    for name, digest in managed.items():
+        if name not in _ARTIFACTS and not _FRAME.fullmatch(name):
+            raise ValueError("invalid managed replay filename")
+        path = output / name
+        if not path.is_symlink() and path.is_file() and sha256_file(path) == digest:
+            owned[name] = digest
+    return owned
+
+
+def _publish(staged: Path, output: Path, manifest: dict, *, clean: bool) -> ReplayExport:
+    """Publish a verified bundle with the manifest last and restore on failure."""
+    # The lock and rollback files share a filesystem with the destination.
+    # Keep backups available if even the rollback fails (e.g. device loss).
+    backup = output / ".img2drawing-publish"
+    backup.mkdir()
+    moved, published = [], []
     frame_dir = output / "frames"
-    if frame_dir.exists():
-        shutil.rmtree(frame_dir)
-    for name in (
-        "canonical_final.png", "canonical_final.render.json", "replay_manifest.json",
-        "timelapse.gif", "frames.idp", "frames.idp.partial", "palette.png",
-    ):
-        (output / name).unlink(missing_ok=True)
+    created_frames = False
+    try:
+        if frame_dir.is_symlink() or frame_dir.resolve() != output.resolve() / "frames":
+            raise FileExistsError(f"refusing symlink replay frames directory: {frame_dir}")
+        old = _owned_files(output)
+        files = {}
+        for path in staged.rglob("*"):
+            if path.is_dir() and not path.is_symlink():
+                continue
+            name = path.relative_to(staged).as_posix()
+            if path.is_symlink() or (name not in _ARTIFACTS and not _FRAME.fullmatch(name)):
+                raise ValueError("invalid staged replay filename")
+            files[name] = sha256_file(path)
+            dest = output / name
+            if name not in old and (dest.is_symlink() or dest.exists()):
+                raise FileExistsError(f"replay would overwrite an unrelated or modified file: {dest}")
+
+        managed = {} if clean else {name: digest for name, digest in old.items() if name != _MANIFEST}
+        managed.update(files)
+        manifest["managed_sha256"] = managed
+        (staged / _MANIFEST).write_text(
+            json.dumps(manifest, indent=2, ensure_ascii=False, sort_keys=True), encoding="utf-8")
+        if (staged / "frames").is_dir() and not frame_dir.exists():
+            frame_dir.mkdir()
+            created_frames = True
+
+        # Withdraw the previous receipt before changing the bundle.
+        for name in old:
+            if clean or name in files or name == _MANIFEST:
+                dest = output / name
+                saved = backup / name
+                saved.parent.mkdir(exist_ok=True)
+                dest.rename(saved)
+                moved.append((saved, dest))
+        for name in (*files, _MANIFEST):
+            dest = output / name
+            # Exclusive reservation works on filesystems without hard links.
+            dest.touch(exist_ok=False)
+            published.append(dest)
+            (staged / name).replace(dest)
+    except BaseException:
+        for path in reversed(published):
+            path.unlink(missing_ok=True)
+        for saved, dest in reversed(moved):
+            saved.rename(dest)
+        if created_frames:
+            frame_dir.rmdir()
+        shutil.rmtree(backup)
+        raise
+    shutil.rmtree(backup)
+    return ReplayExport(manifest, output / _MANIFEST, output / "timelapse.gif",
+                        output / "canonical_final.png", frame_dir)
 
 
 def export_timelapse(
@@ -284,7 +363,9 @@ def export_timelapse(
     ``backend``: ``"auto"`` picks the exact fast path when eligible and ffmpeg exists,
     ``"fast"`` requires it, ``"canonical"`` re-renders every frame as PNG. Frame PNGs are
     always written by the canonical path and only on request (``materialize_frames``) by
-    the fast path.
+    the fast path. Only verified bundles are published. Existing files must be
+    owned by an earlier export with matching hashes. Use a fresh directory for
+    legacy bundles. Set ``clean=False`` to retain older, unused replay files.
     """
 
     if backend not in BACKENDS:
@@ -296,15 +377,22 @@ def export_timelapse(
     profile.validate_history(history)
     if profile.gif_loop > 65535:
         raise ValueError("GIF loop must be in [0,65535]")
-    cursors = sample_cursors(history.cursor, mode, every_n)
-    pixel_work = _pixel_work(profile, len(cursors))
-    if pixel_work > int(max_pixel_work):
+    estimate = profile.estimate_timelapse(
+        history.cursor, mode=mode, every_n=every_n, max_pixel_work=max_pixel_work,
+    )
+    pixel_work = estimate["pixel_work"]
+    if not estimate["within_budget"]:
+        step = estimate["minimum_every_n"]
+        if step is None:
+            hint = (f"Required endpoints alone cost {estimate['minimum_pixel_work']:,}. "
+                    "Changing every_n cannot fit this budget. Raise max_pixel_work.")
+        else:
+            hint = f"Use mode='every_n' with every_n={step} or higher, or raise max_pixel_work."
         raise ValueError(
             f"replay pixel-work budget exceeded: {pixel_work:,} required for "
-            f"{len(cursors)} frames, limit {int(max_pixel_work):,}. "
-            "Increase every_n (mode='every_n') or explicitly raise max_pixel_work; "
-            "the initial and final frames are always included."
+            f"{estimate['frame_count']} frames, limit {max_pixel_work:,}. {hint}"
         )
+    cursors = sample_cursors(history.cursor, mode, every_n)
 
     selected, fallback_reason = backend, None
     if backend != "canonical":
@@ -321,15 +409,32 @@ def export_timelapse(
             raise ValueError(f"fast timelapse backend unavailable: {fallback_reason}")
         selected = "canonical" if fallback_reason is not None else "fast"
 
-    output = Path(out_dir)
-    output.mkdir(parents=True, exist_ok=True)
-    if clean:
-        _clean(output)
+    destination = Path(out_dir)
+    destination.mkdir(parents=True, exist_ok=True)
+    cache_root = Path(cache_dir) if cache_dir is not None else destination / ".cache"
+    with TemporaryDirectory(prefix=".replay-", dir=destination) as work:
+        output = Path(work)
+        manifest = _stage_replay(
+            history, profile, output, cursors, session_id=session_id, backend=backend,
+            selected=selected, fallback_reason=fallback_reason, fps=fps,
+            cache_root=cache_root, materialize_frames=materialize_frames,
+            rectangle=rectangle, progress=progress, mode=mode, every_n=every_n,
+            max_pixel_work=max_pixel_work, pixel_work=pixel_work, max_gif_bytes=max_gif_bytes,
+        )
+        if "fast" in manifest:
+            encode = manifest["fast"]["encode"]
+            encode["gif"] = str(destination / "timelapse.gif")
+            encode.get("initial_attempt", encode)["palette"] = str(destination / "palette.png")
+        return _publish(output, destination, manifest, clean=clean)
+
+
+def _stage_replay(history, profile, output, cursors, *, session_id, backend, selected,
+                  fallback_reason, fps, cache_root, materialize_frames, rectangle, progress,
+                  mode, every_n, max_pixel_work, pixel_work, max_gif_bytes):
     before_history = history.to_dict()
 
     fast_summary = None
     if selected == "fast":
-        cache_root = Path(cache_dir) if cache_dir is not None else output / ".cache"
         frames, gif_path, timing, fast_summary = _export_fast(
             history, profile, output, cursors, fps=int(fps), cache_dir=cache_root,
             materialize_frames=materialize_frames, rectangle=rectangle, progress=progress,
@@ -348,56 +453,47 @@ def export_timelapse(
     last = frames[-1]
     last_match = last["pixel_sha256"] == (final_rgb if last["pixel_hash_mode"] == "RGB" else final_artifact.pixel_sha256)
     if not last_match:
-        gif_path.unlink(missing_ok=True)
         raise RuntimeError("final timelapse frame does not match the independently rendered final PNG")
     try:
         gif = _check_gif(gif_path, final_path, tolerance, max_gif_bytes)
-    except ValueError:
-        gif_path.unlink(missing_ok=True)
-        raise
     except GifFidelityError as initial_error:
         if selected != "fast":
-            gif_path.unlink(missing_ok=True)
             raise
-        try:
-            # Reuse the exact delta-pack frames. Never materialize PNG frames or
-            # hold all decoded/indexed frames in memory to recover a GIF.
-            if progress is not None:
-                progress({"phase": "retry", "completed": 0, "total": len(cursors)})
-            started = time.perf_counter()
-            save_gif_frames(
-                iter_frames(output / "frames.idp"),
-                [frame["duration_ms"] for frame in frames],
-                gif_path, colors=profile.gif_palette_colors,
-                loop=profile.gif_loop, disposal=profile.gif_disposal,
-                progress=(
-                    None if progress is None else
-                    lambda done, total: progress(
-                        {"phase": "retry", "completed": done, "total": total}
-                    )
-                ),
-            )
-            retry_seconds = time.perf_counter() - started
-            gif = _check_gif(gif_path, final_path, tolerance, max_gif_bytes)
-            gif["encoding_fallback"] = "local-frame-palettes"
-            if fast_summary is not None:
-                first = dict(fast_summary["encode"])
-                first.pop("gif", None)  # That pathname now contains the successful retry.
-                first["strategy"] = "ffmpeg-global-palette"
-                first["failure"] = str(initial_error)
-                fast_summary["encode"] = {
-                    "strategy": "local-frame-palettes",
-                    "gif": str(gif_path),
-                    "gif_sha256": gif["sha256"],
-                    "initial_attempt": first,
-                    "retry_encode_sec": retry_seconds,
-                    "total_encode_sec": float(first["total_encode_sec"]) + retry_seconds,
-                }
-                fast_summary["performance"]["encode_sec"] += retry_seconds
-                fast_summary["performance"]["pipeline_sec"] += retry_seconds
-        except Exception:
-            gif_path.unlink(missing_ok=True)
-            raise
+        # Reuse the exact delta-pack frames. Never materialize PNG frames or
+        # hold all decoded/indexed frames in memory to recover a GIF.
+        if progress is not None:
+            progress({"phase": "retry", "completed": 0, "total": len(cursors)})
+        started = time.perf_counter()
+        save_gif_frames(
+            iter_frames(output / "frames.idp"),
+            [frame["duration_ms"] for frame in frames],
+            gif_path, colors=profile.gif_palette_colors,
+            loop=profile.gif_loop, disposal=profile.gif_disposal,
+            progress=(
+                None if progress is None else
+                lambda done, total: progress(
+                    {"phase": "retry", "completed": done, "total": total}
+                )
+            ),
+        )
+        retry_seconds = time.perf_counter() - started
+        gif = _check_gif(gif_path, final_path, tolerance, max_gif_bytes)
+        gif["encoding_fallback"] = "local-frame-palettes"
+        if fast_summary is not None:
+            first = dict(fast_summary["encode"])
+            first.pop("gif", None)  # That pathname now contains the successful retry.
+            first["strategy"] = "ffmpeg-global-palette"
+            first["failure"] = str(initial_error)
+            fast_summary["encode"] = {
+                "strategy": "local-frame-palettes",
+                "gif": str(gif_path),
+                "gif_sha256": gif["sha256"],
+                "initial_attempt": first,
+                "retry_encode_sec": retry_seconds,
+                "total_encode_sec": float(first["total_encode_sec"]) + retry_seconds,
+            }
+            fast_summary["performance"]["encode_sec"] += retry_seconds
+            fast_summary["performance"]["pipeline_sec"] += retry_seconds
     if progress is not None:
         progress({"phase": "verify", "completed": 1, "total": 1})
     if history.to_dict() != before_history:
@@ -442,9 +538,7 @@ def export_timelapse(
     }
     if fast_summary is not None:
         manifest["fast"] = fast_summary
-    manifest_path = output / "replay_manifest.json"
-    manifest_path.write_text(json.dumps(manifest, indent=2, ensure_ascii=False, sort_keys=True), encoding="utf-8")
-    return ReplayExport(manifest, manifest_path, gif_path, final_path, output / "frames")
+    return manifest
 
 
 __all__ = ["BACKENDS", "REPLAY_EXPORT_SCHEMA", "ReplayExport", "export_timelapse", "sample_cursors"]

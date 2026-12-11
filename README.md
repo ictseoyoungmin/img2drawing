@@ -3,13 +3,13 @@
   <h1>img2drawing</h1>
   <p><strong>From observation to explicit, editable pencil and ink marks.</strong></p>
   <p>
-    <a href="https://github.com/ictseoyoungmin/img2drawing/releases/latest"><img src="https://img.shields.io/badge/version-v1.5.0-6f5a46" alt="Version v1.5.0"></a>
+    <a href="https://github.com/ictseoyoungmin/img2drawing/releases/latest"><img src="https://img.shields.io/badge/version-v1.5.1-6f5a46" alt="Version v1.5.1"></a>
     <a href="https://github.com/ictseoyoungmin/img2drawing/actions/workflows/ci.yml"><img src="https://github.com/ictseoyoungmin/img2drawing/actions/workflows/ci.yml/badge.svg" alt="CI status"></a>
     <img src="https://img.shields.io/badge/python-3.10%2B-3776AB" alt="Python 3.10+">
     <a href="LICENSE"><img src="https://img.shields.io/badge/license-Apache--2.0-59636e" alt="Apache 2.0"></a>
   </p>
 
-**Current stable: v1.5.0** · [Releases](https://github.com/ictseoyoungmin/img2drawing/releases) · [Release notes](docs/releases/v1.5.0.md) · [Changelog](CHANGELOG.md)
+**Current stable: v1.5.1** · [Releases](https://github.com/ictseoyoungmin/img2drawing/releases) · [Release notes](docs/releases/v1.5.1.md) · [Changelog](CHANGELOG.md)
 
 [Demo](#drawing-in-action) · [Capabilities](#what-it-does) · [Install](#install) · [Quickstart](#quickstart) · [Showcase](showcase/README.md)
 
@@ -58,7 +58,7 @@ explicit strokes, inspects the canvas, and corrects visible mismatches.
 
 > [!NOTE]
 > Pencil is the default; enable mixed tools and layers (`Normal` blend mode) when needed. External
-> raster edits stay separate from native strokes—see [release notes](docs/releases/v1.5.0.md) for
+> raster edits stay separate from native strokes—see [exchange notes](docs/releases/v1.5.0.md) for
 > Krita exchange measurements and limits.
 
 ## Install
@@ -98,15 +98,17 @@ from img2drawing import DrawingIntent, DrawingSession
 intent = DrawingIntent(drawing_mode="croquis", finish_intent="subject")
 session = DrawingSession.create(subject="subject.png", output_dir="out", intent=intent)
 
-# Observe, author strokes, inspect, and export:
-# session.render_final("out/final.png")
-# session.export_timelapse("out/timelapse", every_n=4)
+# After drawing and inspection
+session.render_final("out/final.png")
+plan = session.render_profile.estimate_timelapse(session.history_cursor, every_n=4)
+print(plan)
+if plan["within_budget"]:
+    session.export_timelapse("out/timelapse", every_n=4)
 ```
 
-Start with [SKILL.md](skills/img2drawing/SKILL.md). See the
-[public API](skills/img2drawing/references/api/public-surface.md),
-[layer/exchange API](skills/img2drawing/references/api/layers-and-exchange.md), and
-[instruction graph](skills/img2drawing/references/INDEX.md).
+See [SKILL.md](skills/img2drawing/SKILL.md), [API](skills/img2drawing/references/api/public-surface.md),
+[layers](skills/img2drawing/references/api/layers-and-exchange.md) and
+[large-page replay budgets](skills/img2drawing/references/output/render-profile-and-replay.md).
 
 ## Project structure
 
@@ -123,8 +125,7 @@ Start with [SKILL.md](skills/img2drawing/SKILL.md). See the
 
 [Release notes](docs/releases/) · [Status](dev/planning/vnext/STATUS.md) · [Roadmap](dev/planning/vnext/ROADMAP.md)
 
-Contributions are welcome. Keep private references and generated outputs outside the repository;
-prefer small, reproducible tests.
+Keep private references and generated outputs outside the repository.
 
 ## License
 

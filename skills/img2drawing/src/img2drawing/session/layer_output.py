@@ -3,13 +3,12 @@ from __future__ import annotations
 
 from dataclasses import replace
 import json
-import os
 from pathlib import Path
 import shutil
 from tempfile import TemporaryDirectory
 
 from ..core.digest import sha256_file
-from ..render.layer_export import export_layer_pngs, export_openraster
+from ..render.layer_export import _publish_file, export_layer_pngs, export_openraster
 
 
 def _require_new(path):
@@ -111,7 +110,7 @@ def export_session_layers(session, out, *, format, include_native=True):
                         for child in source.iterdir():
                             child.rename(destination / child.name)
                     else:
-                        os.link(source, destination)
+                        _publish_file(source, destination)
                         created.append(destination)
             except BaseException:
                 for path in created:

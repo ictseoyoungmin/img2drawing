@@ -237,6 +237,43 @@ class RenderProfile:
                    material_profile="builtin:mixed-media", supersample=supersample,
                    output_scale=output_scale, background_rgba=background_rgba)
 
+    def estimate_timelapse(self, final_cursor: int, *, mode: str = "every_n",
+                           every_n: int = 4, max_pixel_work: int = 20_000_000) -> dict:
+        """Count sampled working pixels without rendering or allocating a cursor list.
+
+        Use the current session cursor or a prospective action count. The minimum
+        interval is for every_n sampling, including both endpoints. None means
+        even the required endpoints exceed the budget. GIF bytes and per-frame
+        composition limits are separate checks.
+        """
+        if type(final_cursor) is not int or final_cursor < 0:
+            raise ValueError("final_cursor must be a nonnegative integer")
+        if mode not in ("action", "every_n"):
+            raise ValueError("timelapse mode must be 'action' or 'every_n'")
+        step = 1 if mode == "action" else every_n
+        if type(step) is not int or step < 1:
+            raise ValueError("every_n must be a positive integer")
+        if type(max_pixel_work) is not int or max_pixel_work < 1:
+            raise ValueError("max_pixel_work must be a positive integer")
+
+        pixels = self.canvas_width * self.canvas_height * (self.output_scale * self.supersample) ** 2
+        frames = 1 + (final_cursor + step - 1) // step
+        endpoints = 2 if final_cursor else 1
+        slots = max_pixel_work // pixels
+        minimum_step = None
+        if slots >= endpoints:
+            # Cursor zero consumes one slot. Each remaining slot covers an interval.
+            minimum_step = (final_cursor + slots - 2) // (slots - 1) if final_cursor else 1
+        return {
+            "frame_count": frames,
+            "pixels_per_frame": pixels,
+            "pixel_work": frames * pixels,
+            "minimum_pixel_work": endpoints * pixels,
+            "max_pixel_work": max_pixel_work,
+            "within_budget": frames <= slots,
+            "minimum_every_n": minimum_step,
+        }
+
     def validate_history(self, history) -> None:
         self.validate_canvas(history.width, history.height)
         expected = MIXED_HISTORY_CONTRACT if self.is_mixed_media else None

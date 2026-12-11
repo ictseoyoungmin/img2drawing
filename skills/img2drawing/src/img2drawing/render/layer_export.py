@@ -8,6 +8,7 @@ image; the two operations are not generally pixel-equivalent.
 from __future__ import annotations
 
 from dataclasses import dataclass
+import errno
 import hashlib
 import json
 import os
@@ -174,7 +175,14 @@ def _stack_xml(document, sources, size, background):
         ET.SubElement(root, "layer", name="Paper", src=background["file"],
                       x="0", y="0", opacity="1.0", visibility="visible",
                       **{"composite-op": "svg:src-over", "edit-locked": "true"})
-    return ET.tostring(image, encoding="utf-8", xml_declaration=True)
+    data = ET.tostring(image, encoding="utf-8", xml_declaration=True)
+    # ElementTree writes invalid XML control characters without rejecting them.
+    # Existing native sessions can still rename such layers before exporting.
+    try:
+        ET.fromstring(data)
+    except ET.ParseError as exc:
+        raise ValueError("layer names must contain only valid XML characters") from exc
+    return data
 
 
 def _write_bundle(ir, profile, root, *, export_format):
@@ -224,6 +232,27 @@ def _write_bundle(ir, profile, root, *, export_format):
 def _require_new(path):
     if path.exists() or path.is_symlink():
         raise FileExistsError(f"layer export destination already exists: {path}")
+
+
+def _publish_file(source, destination):
+    """Publish a staged file exclusively, including on volumes without hard links."""
+    try:
+        os.link(source, destination)
+        return
+    except OSError as exc:
+        if (exc.errno not in (errno.EOPNOTSUPP, errno.ENOSYS, errno.EPERM, errno.EXDEV)
+                and getattr(exc, "winerror", None) not in (1, 50)):
+            raise
+    # Keep exclusive creation outside the cleanup handler. If a competing
+    # writer got here first, its destination must survive.
+    with source.open("rb") as reader:
+        writer = destination.open("xb")
+        try:
+            with writer:
+                shutil.copyfileobj(reader, writer)
+        except BaseException:
+            destination.unlink(missing_ok=True)
+            raise
 
 
 def export_layer_pngs(ir, profile, out_dir):
@@ -280,10 +309,9 @@ def export_openraster(ir, profile, path):
             for member in sorted(root.rglob("*")):
                 if member.is_file() and member.name != "mimetype":
                     _zip_file(archive, member, member.relative_to(root).as_posix())
-        # Hard links publish completed files without overwriting a raced target.
-        os.link(staged, target)
+        _publish_file(staged, target)
         try:
-            os.link(root / "manifest.json", manifest_path)
+            _publish_file(root / "manifest.json", manifest_path)
         except BaseException:
             target.unlink()
             raise

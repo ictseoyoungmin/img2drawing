@@ -705,26 +705,33 @@ class DrawingSession:
                 raise ValueError(f"correction references unknown residual_id: {record.residual_id}")
             if record.observation_id != residual.observation_id:
                 raise ValueError(f"correction observation mismatch: {record.correction_id}")
+            if (record.before_inspection_id != residual.before_inspection_id
+                    or record.before_history_cursor != residual.before_history_cursor):
+                raise ValueError(f"correction residual anchor mismatch: {record.correction_id}")
             if observations and record.observation_id not in observation_ids:
                 raise ValueError(f"correction references unknown observation_id: {record.observation_id}")
-            if inspections:
-                before = inspection_by_id.get(record.before_inspection_id)
-                after = inspection_by_id.get(record.after_inspection_id)
-                if before is None or before["drawing_state_hash"] != record.before_drawing_state_hash:
-                    raise ValueError(f"correction before digest mismatch: {record.correction_id}")
-                if after is None or after["drawing_state_hash"] != record.after_drawing_state_hash:
-                    raise ValueError(f"correction after digest mismatch: {record.correction_id}")
-            if actions:
-                for action_id in record.action_ids:
-                    action_entry = action_by_id.get(action_id)
-                    if action_entry is None:
-                        raise ValueError(f"correction references unknown action_id: {action_id}")
-                    position, action = action_entry
-                    if position < record.before_history_cursor:
-                        raise ValueError(f"correction action predates residual: {action_id}")
-                    action_observation = (action.provenance or {}).get("observation_id")
-                    if action_observation not in (None, "vnext-unobserved", record.observation_id):
-                        raise ValueError(f"correction action observation mismatch: {action_id}")
+            before = inspection_by_id.get(record.before_inspection_id)
+            after = inspection_by_id.get(record.after_inspection_id)
+            if before is None or before["drawing_state_hash"] != record.before_drawing_state_hash:
+                raise ValueError(f"correction before digest mismatch: {record.correction_id}")
+            if after is None or after["drawing_state_hash"] != record.after_drawing_state_hash:
+                raise ValueError(f"correction after digest mismatch: {record.correction_id}")
+            # Audit a historical correction against its own inspected prefix,
+            # even when the current cursor has since moved back before it.
+            start = max(record.before_history_cursor, int(before.get("history_cursor") or 0))
+            end = after.get("history_cursor")
+            for action_id in record.action_ids:
+                action_entry = action_by_id.get(action_id)
+                if action_entry is None:
+                    raise ValueError(f"correction references unknown action_id: {action_id}")
+                position, action = action_entry
+                if position < start:
+                    raise ValueError(f"correction action predates residual: {action_id}")
+                if end is None or position >= int(end):
+                    raise ValueError(f"correction action follows inspection: {action_id}")
+                action_observation = (action.provenance or {}).get("observation_id")
+                if action_observation not in (None, "vnext-unobserved", record.observation_id):
+                    raise ValueError(f"correction action observation mismatch: {action_id}")
             seen.add(record.correction_id)
 
     @staticmethod
@@ -789,8 +796,9 @@ class DrawingSession:
     @staticmethod
     def _verify_inspection_artifacts(
         root: Path, records: Sequence[Mapping[str, Any]]
-    ) -> None:
+    ) -> dict[str, Path]:
         root = root.resolve()
+        verified = {}
         for record in records:
             manifest_path = (root / str(record["manifest"])).resolve()
             try:
@@ -814,6 +822,22 @@ class DrawingSession:
                 raise ValueError("inspection raw artifact escapes its immutable directory") from exc
             if not raw_path.is_file() or sha256_file(raw_path) != record["drawing_artifact_sha256"]:
                 raise ValueError(f"inspection raw artifact digest mismatch: {raw_path}")
+            verified[record["inspection_id"]] = raw_path
+        return verified
+
+    def _inspection_is_blank(self, inspection: Mapping[str, Any]) -> bool:
+        """Use the verified drawing itself to account for group opacity and erasure."""
+        paths = self._verify_inspection_artifacts(self.output_dir, (inspection,))
+        with Image.open(paths[inspection["inspection_id"]]) as image:
+            colors = image.getcolors(maxcolors=1)
+        if colors is None:
+            return False
+        # The renderer downsamples RGBA in premultiplied space. Even a solid
+        # transparent or translucent background can change RGB on that trip.
+        paper = self._require_render_profile().background_rgba
+        with Image.new("RGBA", (2, 2), paper) as blank:
+            with blank.resize((1, 1), Image.Resampling.LANCZOS) as sample:
+                return colors[0][1] == sample.getpixel((0, 0))
 
     @property
     def width(self) -> int:
@@ -1905,8 +1929,12 @@ class DrawingSession:
             before = self._inspection_record(residual.before_inspection_id)
             if before["drawing_state_hash"] != residual.before_drawing_state_hash:
                 raise ValueError("residual before evidence digest does not match inspection")
-            if self.drawing_state_hash() != residual.before_drawing_state_hash:
+            if (self.drawing_state_hash() != residual.before_drawing_state_hash
+                    or before.get("history_cursor") != self.history_cursor):
                 raise ValueError("residual evidence is stale; inspect the current drawing first")
+            # Typed ResidualRecord inputs may omit the cursor (default zero).
+            # The matched inspection supplies its authoritative lower bound.
+            residual = replace(residual, before_history_cursor=self.history_cursor)
             if residual.observation_id not in {record["observation_id"] for record in self._observations}:
                 raise ValueError(f"unknown observation_id: {residual.observation_id}")
             if any(record.get("residual_id") == residual.residual_id for record in self._residuals):
@@ -1952,7 +1980,9 @@ class DrawingSession:
             after = self._inspection_record(after_inspection_id)
             if before["drawing_state_hash"] != residual.before_drawing_state_hash:
                 raise ValueError("residual before inspection no longer matches its record")
-            if self.drawing_state_hash() != after["drawing_state_hash"]:
+            start = max(residual.before_history_cursor, int(before.get("history_cursor") or 0))
+            end = after.get("history_cursor")
+            if self.drawing_state_hash() != after["drawing_state_hash"] or end != self.history_cursor:
                 raise ValueError("after inspection is stale; inspect the current drawing first")
             if after["drawing_state_hash"] == residual.before_drawing_state_hash:
                 raise ValueError("correction requires a changed after drawing state")
@@ -1989,13 +2019,13 @@ class DrawingSession:
                     raise ValueError("correction action_ids must be non-empty")
                 action_id = requested_id
                 candidates = stroke_refs.get(requested_id, ())
-                eligible = [item for item in candidates if item[0] >= residual.before_history_cursor]
+                eligible = [item for item in candidates if start <= item[0] < end]
                 # Construction marks are themselves action IDs.  Once that
                 # mark has been revised, prefer the latest eligible action
                 # carrying the same target stroke instead of rejecting the
                 # original pre-residual action as stale.
                 if action_id not in actions or (
-                    actions[action_id][0] < residual.before_history_cursor and eligible
+                    actions[action_id][0] < start and eligible
                 ):
                     if eligible:
                         action_id = eligible[-1][1]
@@ -2003,8 +2033,10 @@ class DrawingSession:
                     raise ValueError(f"correction references unknown action_id: {requested_id}")
                 normalized_actions.append(action_id)
                 position, action = actions[action_id]
-                if position < residual.before_history_cursor:
+                if position < start:
                     raise ValueError(f"correction action predates residual: {requested_id}")
+                if position >= end:
+                    raise ValueError(f"correction action follows inspection: {requested_id}")
                 provenance = action.provenance or {}
                 action_observation = provenance.get("observation_id")
                 if action_observation != residual.observation_id:
@@ -2346,7 +2378,7 @@ class DrawingSession:
                 raise ValueError("final inspection predates the current intent")
             # Rendered state, not the action counter: a drawing whose marks were all erased
             # has a non-zero history cursor and an empty canvas.
-            if not snapshot.strokes and not snapshot.ink_elements:
+            if (not snapshot.strokes and not snapshot.ink_elements) or self._inspection_is_blank(inspection):
                 raise ValueError("finish requires authored marks on the canvas; the canvas is blank")
             if not any(
                 event.inspection_id == inspection["inspection_id"] and not event.stale

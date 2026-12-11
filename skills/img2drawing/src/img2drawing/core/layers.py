@@ -204,7 +204,7 @@ class LayerDocument:
     def assert_element_editable(self, element_id):
         self.assert_editable(self.layer_for(element_id))
 
-    def add_element(self, element_id, layer_id=None):
+    def add_element(self, element_id, layer_id=None, *, after_id=None):
         sid = _text(element_id, "element_id")
         lid = self.active_layer_id if layer_id is None else layer_id
         if self.node(lid).kind != "paint":
@@ -213,7 +213,16 @@ class LayerDocument:
         if any(sid in ids for ids in self.members.values()):
             raise ValueError(f"duplicate layer element identity: {sid}")
         members = dict(self.members)
-        members[lid] = (*members[lid], sid)
+        if after_id is None:
+            members[lid] = (*members[lid], sid)
+        else:
+            # A new split keeps both fragments below any later cover or eraser.
+            # Older additions without a recorded anchor retain append semantics.
+            existing = members[lid]
+            if _text(after_id, "split source") not in existing:
+                raise ValueError("split source must belong to the destination layer")
+            index = existing.index(after_id) + 1
+            members[lid] = (*existing[:index], sid, *existing[index:])
         return replace(self, members=members)
 
     def replace_element(self, old_id, new_id):
