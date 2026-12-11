@@ -3,13 +3,13 @@
 Updated: 2026-12-11
 
 ```text
-PUBLISHED STABLE:   v1.5.0 · actual tag and four uploaded assets observed
-SELECTED RELEASE:   v1.5.1 · editing and replay reliability
+PUBLISHED STABLE:   v1.5.1 · actual tag and four uploaded assets observed
+PUBLISHED TAG:      v1.5.1 · 566a3ca404b453920852d1e3919faaa8476e04fb
 PREVIOUS TAG:       v1.5.0 · 94770798cee2838d4378fe9eb77f96f18085fa72
 CURRENT SOURCE:     1.5.1 · maintenance
 CURRENT RENDERER:   img2drawing-pencil/11 default · normalized graphite v1/v2/v3 and opt-in mixed-media v1/v2/v3
 RENDERER POLICY:    one engine · immutable per-session material contracts · no automatic migration or v12
-CURRENT WORK:      v1.5.1 · release verification
+CURRENT WORK:      v1.5.1 · maintenance release complete
 S01 DESIGN:         CLOSED · historical v11 quality-control design
 S02 INSTRUCTIONS:   CLOSED · historical anti-normalization implementation; further proof was user-accepted
 S03 CAMPAIGN:      PASS / USER_ACCEPTED · class runs remain NOT_RUN; historical gate, not v1.4 comparison
@@ -19,9 +19,9 @@ S05 REPLAY BOUNDARY: CLOSED by R1 · historical v9/v10 exact authority: img2draw
 GRAPH CLEANUP:      Slice A–E CLOSED; conditional mixed-media leaves are governed by the same graph checks
 PACKAGE VERSION:    1.5.1
 HISTORICAL REPLAY:  existing release tags/freezes remain immutable pixel authority
-MAIN RELEASE CI:    v1.5.1 pending promoted-main results
+MAIN RELEASE CI:    v1.5.1 · PASS · 48776365849
 PUBLISH WORKFLOW:   .github/workflows/publish-release.yml
-PUBLISH STATE:      v1.5.1 selected pending GitHub publication
+PUBLISH STATE:      v1.5.1 · published · 48776763442
 ```
 
 ## Authority contract
@@ -37,11 +37,26 @@ Authority is intentionally split by purpose:
 
 `ROADMAP.md` may explain why a state exists, but it must not silently override this file's current-state label. If the two diverge, update them in the same bounded documentation slice; do not create a second current-state truth.
 
-## v1.5.1 maintenance
+## Published v1.5.1 maintenance release
 
-[Release notes](../../../docs/releases/v1.5.1.md) describe the editing and replay fixes,
-the 19-case public regression suite, and compatibility limits. Publication is determined
-by the GitHub Release and its tag and assets after successful main CI.
+- [PR #129](https://github.com/ictseoyoungmin/img2drawing/pull/129) merged as
+  [566a3ca](https://github.com/ictseoyoungmin/img2drawing/commit/566a3ca404b453920852d1e3919faaa8476e04fb).
+  [Main CI](https://github.com/ictseoyoungmin/img2drawing/actions/runs/48776365849) passed
+  910 active tests, 49 runtime checks and 114 Pillow 13 checks. These sets overlap.
+- [Publisher 48776763442](https://github.com/ictseoyoungmin/img2drawing/actions/runs/48776763442)
+  published the stable [v1.5.1 release](https://github.com/ictseoyoungmin/img2drawing/releases/tag/v1.5.1)
+  on 2026-12-11 at 20:50:45 Asia/Seoul. The tag targets the tested merge.
+- Downloads of the wheel, source archive, standalone skill ZIP and contract freeze matched all
+  four SHA-256 digests reported by GitHub. The freeze and all 142 skill files match the tag.
+  The wheel and source archive contain the same 83 runtime files.
+- The downloaded wheel passed all 19 public regression cases in both test environments
+  (Pillow 12.3.0 with NumPy 2.2.6 and Pillow 13.0.0 with NumPy 2.3.5). The published skill ZIP
+  produced a three-frame replay at 1024×1536 with 2× supersampling. The final PNG matched the
+  ORA merged image pixel for pixel. A failed retry preserved the hashes of all ten output files.
+- The [release notes](../../../docs/releases/v1.5.1.md) cover all ten editing and replay
+  issues, the 19 public regression cases and compatibility limits. A v1.5.0 layered split
+  checkpoint reopened in the locally built v1.5.1 wheel with the original paint order,
+  state hash and rendered pixels. Use a fresh replay folder for pre-v1.5.1 exports.
 
 ## Published v1.5.0 release checkpoint
 
