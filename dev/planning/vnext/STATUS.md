@@ -46,7 +46,12 @@ met their budgets. No confirmed critical defect was recorded. The candidate
 missed the predeclared visual threshold. Keep the stable README and tag.
 Retain the observed sessions for diagnosis and use fresh cases to test a successor.
 
-A [new study](../../benchmarks/drawing_quality/ROUND_2.md) uses the existing normalized pencil profile on both arms of the fresh portrait. This changes the study condition and preserves the product default.
+The [second study](../../benchmarks/drawing_quality/ROUND_2.md) recorded
+one win, two ties and one loss for 1.7.0.dev1. The cloth and metal study
+won. Both readers preferred the stable portrait. The normalized profile
+was used on both sides of the new portrait. The reference and profile
+changed between rounds, so the scores do not quantify a version delta.
+The quality release remains on hold.
 
 The opt-in comparison accepts prepared receipts. Signed separation stays in the
 development harness. The [development target](../../release/development/v1.7.0.dev1.json)

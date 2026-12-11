@@ -6,9 +6,10 @@ Workflow: Bottleneck · one highest-impact open problem at a time
 The [v1.7.0 drawing quality plan](V17_DRAWING_QUALITY_PLAN.md) and the
 [held-out protocol](V17_DRAWING_EVALUATION.md) led to a
 [matched study](../../benchmarks/drawing_quality/STUDY_1_7_0_DEV0.md).
-Hold promotion. Prioritize relaxed lid coverage, broad pencil value control,
-soft fold edges and foot contact. Check corrections on exposed cases, then
-evaluate the frozen builds on [four new subjects](../../benchmarks/drawing_quality/ROUND_2.md).
+A [second study](../../benchmarks/drawing_quality/ROUND_2.md) also missed the
+threshold. Keep the release on hold. Check how a broad cheek highlight and a
+continuous hair accent erase the turn and braid overlaps. Review supporting
+fingers as part of the grip, then evaluate any new candidate on fresh subjects.
 See [STATUS.md](STATUS.md) for progress.
 
 The [v1.6.0 drawing review](V16_DRAWING_REVIEW.md) release is published.
