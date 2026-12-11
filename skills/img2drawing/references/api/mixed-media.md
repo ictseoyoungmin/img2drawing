@@ -1,9 +1,8 @@
 # Mixed-media public API
 
-Use this leaf only with requested ink or mixed-media authoring. The existing
-[public surface](public-surface.md) owns session, observation, inspection and completion;
-[mixed-media markmaking](../markmaking/mixed-media.md) owns visual decisions.
-All marks use the same session and ordered history. Coordinates/widths are logical pixels.
+For requested ink or mixed media, use the [public surface](public-surface.md) for sessions
+and [markmaking](../markmaking/mixed-media.md) for visual decisions. All marks share one
+history. Coordinates and widths use logical pixels.
 
 ## Discover and select before authoring
 
@@ -29,10 +28,14 @@ All helpers below are exported from `img2drawing.authoring`.
 - `ink_brush(controls, pressure_knots=..., max_width=..., min_width=...)`: opaque
   wet brush, round/point tips, round joins. All three return editable `PenDefinition`;
   use `.action(...)` to resolve once and retain the recipe.
-- `solid_ink(outer, holes=(), paint="black")`: explicitly closed simple rings, with
-  disjoint, strictly interior holes. Use `sample_ink_contour(controls, tolerance=.05)`
-  for a deliberately closed cubic chain; its sampled ring is the area authority.
-  No automatic closure, inferred boundary, flood fill or source-pixel mask.
+- `solid_ink(outer, holes=(), paint="black")` takes simple rings with disjoint interior
+  holes (1,024 points total including closures). Use `sample_ink_contour(controls,
+  tolerance=.05)` for a closed cubic chain. No automatic closure of open cubic chains,
+  flood fill or source-pixel mask.
+- `sample_ink_shape(first, second, spacing=3., tolerance=.15)` samples two edges in
+  the same direction into one simple closed ring for `solid_ink`. Matching starts or
+  ends pinch to a tip. Distinct ends join straight. Pass zero-based interior anchor
+  indices to `first_corners` or `second_corners` for sharp turns.
 - `dot_screentone(outer, holes=(), pitch=6., coverage=.3, angle_degrees=45.,
   phase_origin=(0., 0.))`: v3 only. Pitch 4–512 logical pixels, at least 8 working
   samples per period. Coverage 0–1, not alpha. The origin is a dot centre, angles
@@ -52,11 +55,9 @@ role, part, layer and optional kind. Ink is not a pencil grade.
 
 ## Runnable API smoke example
 
-This synthetic, subjectless swatch demonstrates signatures, not a drawing template.
-Never reuse its coordinates as observed subject geometry. Run in a fresh working
-directory; no reference file or renderer-source inspection is needed. In real
-drawing, actually inspect the preview before committing and judge the current image
-before recording an evidence read or finish.
+Run this synthetic swatch in a fresh directory. Never reuse its coordinates as observed
+geometry. Inspect real previews before committing and judge the current image before
+recording an evidence read or finish.
 
 ```python
 # mixed-media-smoke
@@ -65,7 +66,7 @@ from pathlib import Path
 from img2drawing import DrawingSession, DrawingIntent, ReferenceAuthority, RenderProfile
 from img2drawing.runtime import runtime_capabilities
 from img2drawing.authoring import (
-    g_pen, fineliner, ink_brush, solid_ink, dot_screentone, ToneGradient,
+    g_pen, fineliner, ink_brush, solid_ink, sample_ink_shape, dot_screentone, ToneGradient,
     InkElement, InkAction, apply_ink_actions, preview_ink_actions,
     current_ink_element,
 )
@@ -102,7 +103,8 @@ actions = [
     add("ink-4", "shadow", solid_ink(rect(8,52,54,88), holes=(rect(20,62,32,76),)), "value"),
     add("ink-5", "tone", dot_screentone(rect(64,52,120,88), pitch=6,
         gradient=ToneGradient((64,52),(120,52),.15,.85), angle_degrees=30), "value"),
-    add("ink-6", "light", solid_ink(rect(40,60,48,70), paint="white"), "highlight", 1),
+    add("ink-6", "light", solid_ink(sample_ink_shape(
+        [(38,60),(41,68),(48,80)], [(38,60),(46,68),(48,80)]), paint="white"), "highlight", 1),
 ]
 apply_ink_actions(s, actions)
 old = current_ink_element(s, "tone")

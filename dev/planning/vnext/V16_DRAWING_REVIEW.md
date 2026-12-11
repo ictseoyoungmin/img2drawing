@@ -1,8 +1,7 @@
 # v1.6.0 drawing review and authoring
 
-The source version is 1.6.0.dev0. The published baseline is v1.5.1. No stable promotion
-or publication is selected. Preserve the baseline renderer, mixed profiles, layered
-composition and historical fixtures.
+The v1.6.0 release builds on v1.5.1 and preserves the default renderer, mixed profiles,
+layered composition and historical fixtures.
 
 ## Observed work
 
@@ -11,7 +10,12 @@ public mixed-media API at 2× supersampling. The 710 explicit marks include dark
 white rim lights, articulated hand plates and fine hair lines. Inspect the whole figure
 before judging small turns. The bent fingertip constrains the space below the chin.
 An endpoint comparison alone missed the overly rounded return on the initial jaw.
-The upload, coordinates, artwork and inspection images stay outside this repository.
+The [finished ink replay](../../../docs/media/img2drawing-1.6.0.gif) follows the
+study through 1,538 actions and nine inspections. The last three passes use paired
+curves for the underside of the hair and reflected light, small contact shadows
+for finger joints and interrupted highlights around the folded sleeves. Mechanical
+edges use straighter returns. The upload, coordinates, checkpoints and inspection
+images remain private. The public GIF pauses at the final frame.
 
 The editor needs to preserve the original study, review one visible contour at output
 scale, vary the local contact without rounding every corner, and return to a full-page

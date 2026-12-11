@@ -43,17 +43,18 @@ def _window(box, size):
     w, h = size
     left, top = max(0, box[0] - 8), max(0, box[1] - 8)
     right, bottom = min(w, box[2] + 8), min(h, box[3] + 8)
-    # Pillow 13.0.0 processes tall images vertically first. A different
-    # intermediate 8-bit rounding order would be visible in the crop.
-    if PIL.__version__ == "13.0.0":
-        if h > 2 * w:
-            height = max(bottom - top, 2 * (right - left) + 1)
-            top = min(top, h - height)
-            bottom = top + height
-        else:
-            width = max(right - left, (bottom - top + 1) // 2)
-            left = min(left, w - width)
-            right = left + width
+    # Pillow 12.3 resizes vertically first above 100:1, Pillow 13.0.0
+    # above 2:1. Match the page's pass order to preserve 8-bit rounding.
+    # The extra margin is harmless on older builds with fixed pass order.
+    threshold = 2 if PIL.__version__ == "13.0.0" else 100
+    if h > threshold * w:
+        height = max(bottom - top, threshold * (right - left) + 1)
+        top = min(top, h - height)
+        bottom = top + height
+    else:
+        width = max(right - left, (bottom - top + threshold - 1) // threshold)
+        left = min(left, w - width)
+        right = left + width
     return left, top, right, bottom
 
 

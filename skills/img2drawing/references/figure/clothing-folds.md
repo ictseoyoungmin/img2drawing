@@ -42,6 +42,15 @@ leave a convincing three-dimensional form. See `torso-arms-hands.md` for the
 parent torso and arm relations and `../description/value-edge-and-graphite.md`
 for surface-value continuity.
 
+## Dark fabric beside hardware
+
+Follow a lit ridge into the fold. Observe where the light broadens, breaks or dies out as
+the fabric turns away. Preserve the connected dark mass between ridges. Compare nearby
+metal under the same light. A narrow reflection may shift abruptly at a bevel and stop at
+a joint, even where the silhouette continues. Keep the contact shadow separate from the
+reflection. If both materials read as stripes at page size, compare the lengths, edge
+sharpness and interruptions against the observed surfaces before adding texture.
+
 ## Hatch needs a causal owner
 
 Clothing hatch marks are justified only when they communicate a value family, plane turn,

@@ -123,6 +123,19 @@ def test_ink_white_tone_filter_halo_and_aspect_ratio(tmp_path, width, height, bo
         assert check(s, view, tmp_path, box)["mode"] == "canonical"
 
 
+@pytest.mark.parametrize("width,height,box,line", [
+    (10, 1001, (0, 0, 10, 40), ((2, 2), (8, 31))),
+    (100, 1900, (0, 0, 1, 1800), ((0, 10), (3, 42))),
+])
+def test_narrow_views_preserve_page_resampling_order(tmp_path, width, height, box, line):
+    # The page and the padded viewport fall on opposite sides of the
+    # 100:1 vertical-first threshold in Pillow 12.3, in both directions.
+    s = session(tmp_path, RenderProfile.mixed_media(width, height, supersample=2))
+    s.draw(line)
+    with DrawingPreview(s) as view:
+        assert check(s, view, tmp_path, box)["mode"] == "region"
+
+
 def test_cache_bounds_and_validation(tmp_path, monkeypatch):
     s = session(tmp_path, RenderProfile.canonical(40, 32))
     s.draw(((10, 12), (15, 20)))

@@ -6,7 +6,8 @@ Updated: 2026-12-11
 PUBLISHED STABLE:   v1.5.1 · actual tag and four uploaded assets observed
 PUBLISHED TAG:      v1.5.1 · 566a3ca404b453920852d1e3919faaa8476e04fb
 PREVIOUS TAG:       v1.5.0 · 94770798cee2838d4378fe9eb77f96f18085fa72
-CURRENT SOURCE:     1.6.0.dev0 · development only
+SELECTED RELEASE:   v1.6.0 · awaiting promoted-main CI and publication
+CURRENT SOURCE:     1.6.0
 CURRENT RENDERER:   img2drawing-pencil/11 default · normalized graphite v1/v2/v3 and opt-in mixed-media v1/v2/v3
 RENDERER POLICY:    one engine · immutable per-session material contracts · no automatic migration or v12
 CURRENT WORK:      v1.6.0 · drawing review, authoring and replay
@@ -17,7 +18,7 @@ S04 CLASSIFICATION: CLOSED / NO RENDERER CHANGE · historical v11 campaign
 R1 REFACTOR:        CLOSED · one session/render/timelapse architecture; v11 golden preserved
 S05 REPLAY BOUNDARY: CLOSED by R1 · historical v9/v10 exact authority: img2drawing==1.0.3
 GRAPH CLEANUP:      Slice A–E CLOSED; conditional mixed-media leaves are governed by the same graph checks
-PACKAGE VERSION:    1.6.0.dev0
+PACKAGE VERSION:    1.6.0
 HISTORICAL REPLAY:  existing release tags/freezes remain immutable pixel authority
 MAIN RELEASE CI:    v1.5.1 · PASS · 48776365849
 PUBLISH WORKFLOW:   .github/workflows/publish-release.yml
@@ -37,11 +38,12 @@ Authority is intentionally split by purpose:
 
 `ROADMAP.md` may explain why a state exists, but it must not silently override this file's current-state label. If the two diverge, update them in the same bounded documentation slice; do not create a second current-state truth.
 
-## v1.6.0 development
+## Selected v1.6.0 release
 
 The [review and measurements](V16_DRAWING_REVIEW.md) describe one reference study and
-synthetic regression tests. The package is a development build. v1.5.1 remains stable.
-No v1.6.0 publication manifest or stable freeze has been selected.
+synthetic regression tests. The stable [manifest](../../release/publish/v1.6.0.json)
+selects the [contract](../../release/vnext/CONTRACT_FREEZE_V1_6_0.json) for publication
+after successful CI on the merged commit. Verify the tag and all four downloads separately.
 
 ## Published v1.5.1 maintenance release
 

@@ -42,6 +42,12 @@ a visible gap, bend, silhouette break, or contact requires separation. A grouped
 fingers can be one shape when the reference supports it; a clearly separated fingertip must
 not be absorbed into a generic mitten merely to save strokes.
 
+At a visible bend compare the direction and projected length of the segments on both sides
+of the joint. Look for the outside turn, inside compression and any change of width. Where
+one segment hides another, stop the receding edge against the nearer one. Check the resulting
+gap against the adjacent finger or object at drawing size. If the bend disappears without
+a transverse crease, revisit the silhouette and overlap before adding joint lines.
+
 Do not invent knuckles, fingertips, or hidden digits to make an occluded hand feel complete.
 That rule concerns unsupported **appearance**, not all hidden **structure**. If the visible wrist,
 palm fragment, prop contact, or reappearance requires continuity, infer the minimum provisional

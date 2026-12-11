@@ -37,6 +37,17 @@ should show through. White ink instead covers lower marks, even on transparent o
 paper. Do not conceal faulty geometry with white paint. Retire an incorrect element by ID
 or replace its boundary; the previous state remains in history.
 
+For a shadow or reflection whose sides turn independently, place both edges from the
+same end and use `solid_ink(sample_ink_shape(...))` from the [mixed-media API](../api/mixed-media.md).
+Follow the visible widening, corner or tip on each edge. Preview at page size and check
+that the narrow end preserves the intended gap or contact.
+
+With screentones off, judge a middle value in relation to the neighboring light and dark
+at the requested size. Try a break in the edge or a smaller shadow first. If hatching
+helps describe the turn, place each stroke individually where the plane changes, varying
+length and spacing with the observed transition. Avoid automatic hatch fields. Recheck
+the whole figure for false seams or dark bands.
+
 Choose a common page phase for adjacent tones that should read continuously. Choose pitch
 relative to final resolution and viewing size, not to a copied reference's dot grid.
 Coverage is an ideal area fraction, not opacity. Dense dots merge and leave smaller
