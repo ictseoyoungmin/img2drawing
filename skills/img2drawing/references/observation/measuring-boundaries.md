@@ -97,3 +97,37 @@ Measurement reports can be stored with `session.observe(report.to_dict())` or
 included in the current sheet using
 `session.inspect(measurements=(report,), escalation_reason="check landmark discrepancy")`.
 Use canvas-pixel coordinates (not output-scale pixels or cropped display coordinates).
+
+## Compare an open contour
+
+Use `img2drawing.observation.compare_contours` to test one visible edge when endpoint
+placement alone cannot explain a mismatch. Identify the same start and end in the same
+direction on both images. Independently select the intermediate landmarks where each
+line changes direction. Split at an occlusion, a change of physical owner or a corner
+that needs its own correspondence. Do not measure inferred portions.
+
+```python
+from img2drawing.observation import compare_contours
+
+evidence = compare_contours(
+    reference, drawing, registration=registration,
+    reference_labels=("start", "turn", "end"),
+    drawing_labels=("start", "rise", "fall", "end"),
+    normalizer=("start", "end"), samples=33,
+)
+rows = evidence.value["samples"]
+bend = rows[evidence.value["max_abs_bow_index"]]
+print(evidence.value["rms_px"], bend["fraction"], bend["bow_px"])
+```
+
+Use existing subject and canvas LandmarkSets with 2–256 distinct observed labels per
+interval. Select 3–1025 fractions. Distances are in canvas pixels after registration.
+The normalizer is a visible reference span, such as the local eye width, mapped to the
+canvas. Each polyline is sampled by its own arc fraction. Corresponding fractions can
+represent different physical points, especially around turns. Inspect the original pair.
+
+Positive normal displacement follows the reference chord rotated clockwise by 90 degrees
+on the screen. Bow removes the linearly interpolated endpoint displacements from that
+signed offset. Large shared endpoint drift suggests checking placement before bending the
+middle. A low bow can coexist with a misplaced edge. The samples describe selected
+polylines only. Never use the score to auto-accept or auto-correct a drawing.

@@ -81,6 +81,35 @@ pixel-work and GIF byte budgets still apply. See [mixed-media API](../api/mixed-
 Replay is end-to-end: sampling always includes cursor 0 and the latest authored cursor. Coarser
 `every_n` sampling is allowed; removing the beginning or final state is not.
 
+### Choose an exact number of sampled states
+
+For an export with a fixed frame allowance, pass `mode="frame_count"` and
+`target_frames` to the estimator and exporter. Omit `every_n`. The default sampling
+policy remains one frame every four actions plus both endpoints.
+
+```python
+# Choose the work limit for this machine before committing to an export.
+options = dict(mode="frame_count", target_frames=6, max_pixel_work=20_000_000)
+plan = session.render_profile.estimate_timelapse(session.history_cursor, **options)
+if plan["within_budget"]:
+    replay = session.export_timelapse("out/six", **options)
+else:
+    print(plan["max_target_frames"], plan["pixel_work"])
+```
+
+Request 2 through `session.history_cursor + 1` distinct states (only 1 at cursor 0).
+The exporter rounds evenly spaced positions to the nearest action, resolving ties
+forward. Six samples over 16 actions use cursors 0, 3, 6, 10, 13 and 16. Undo keeps
+the redo tail out of this sequence. Check the selected cursors in the manifest's
+`frames` records. A count of history samples does not guarantee distinct images
+when actions have no visible effect.
+
+`max_target_frames` is the largest valid count under the chosen pixel budget, or
+None if the endpoints alone exceed it. At 2048×2048 and 2× supersampling, the two
+endpoints need 33,554,432 working pixels and six frames need 100,663,296. Both
+exceed the default. Over-budget exports fail before creating an output directory.
+Choose a smaller count that fits, or raise the budget explicitly if appropriate.
+
 ### GIF display policy
 
 GIF is a display artifact, not the lossless PNG authority. The encoder and final
@@ -140,6 +169,33 @@ improvements. Choose only the capabilities needed for the task. See the
 
 ## Agent-facing handoff and recovery
 
+### Compare independent edits
+
+Use `fork_session` to branch a live drawing into a new or empty directory separate
+from the source. This works before or after inspection, with or without layers.
+For a saved drawing, resume the original checkpoint with its evidence in place first.
+
+```python
+from img2drawing.session import fork_session
+
+candidate = fork_session(session, "candidate")
+candidate.render_final("candidate/before.png")
+# Apply edits to candidate, inspect again and compare with the unchanged session.
+```
+
+The fork retains the session ID, active cursor, redo history, inspection records and
+their named sheet artifacts. It verifies the new checkpoint by resuming it.
+`DrawingSession.resume(..., output_dir=...)` expects evidence already at that
+location. It does not copy files. Forking skips unrelated files, requires direct
+paths without symlinks and refuses to overwrite existing files.
+
+The original reference stays external. For an identical copy at another path,
+pass `subject=...`. Supply the same reference when reopening an observed fork.
+Inspection sheets and overlays can include the reference image. Keep them private
+when the source is private.
+
+### Package a handoff
+
 When the user needs the project, put the authored script(s), session checkpoint, reference
 location, outputs, environment/dependency instructions and replay manifest together in a
 discoverable project directory. Document commands from the stated working directory, and test
@@ -188,3 +244,34 @@ increase editing/replay cost. Legacy unmarked raw erasers remain ineligible.
 
 Pressure-shaped lift and contact-width variants have not completed independent visual
 acceptance or large-session performance gates.
+
+## Exact local preview between edits
+
+Use `img2drawing.inspection.DrawingPreview` to see the current drawing at the session's
+output resolution. Keep one view open while correcting a small area. The box uses integer
+output pixels and excludes its right and bottom edges. Multiply canvas coordinates by
+`session.render_profile.output_scale` when needed.
+
+```python
+from img2drawing.inspection import DrawingPreview
+
+with DrawingPreview(session) as view:
+    with view.image((0, 0, 256, 256)) as detail:
+        detail.save("detail.png")
+    # Edit the session, then request the same box to refresh changed pixels.
+    with view.image((0, 0, 256, 256)) as revised:
+        revised.save("revised.png")
+    print(view.last_update)
+```
+
+Use an in-bounds box or omit it for the whole page. Each result is a caller-owned RGBA
+image. The view retains at most one viewport, up to 32 MiB of pixels and 16,384 mark
+digests with bounds. `max_cache_bytes=0` disables retention. Temporary mark patches and
+full-page fallback renders can require more memory.
+
+`last_update["mode"]` reports `region` for a fresh view, `dirty` for a changed area,
+`reuse` for unchanged pixels, or `canonical` for a full render and crop. Graphite-only
+and ink-only pages support local recomposition, including neutral layer conversions.
+Isolated layers, interleaved media, legacy spatial erasers and unverified resampling
+backends use the canonical path. Preview writes no session evidence. Return to the whole
+drawing and use fresh `session.inspect()` evidence before finishing.

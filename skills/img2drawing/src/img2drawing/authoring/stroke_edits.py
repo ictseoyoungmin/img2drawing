@@ -113,10 +113,8 @@ def _actions(session, edits, reason, observation_id, *, retire_ids=(), additions
     if len(set(new_ids))!=len(new_ids) or any(i in current for i in new_ids):
         raise ValueError("duplicate or existing split stroke ID")
     actions=[]
-    def aid():
-        from ..session.drawing_session import _action_id
-        return _action_id(session._agent.history, None,
-                          session._agent.executed_action_ids | {a.action_id for a in actions})
+    from ..session.drawing_session import _batch_action_ids
+    generated_ids = _batch_action_ids(session._agent, actions)
     for e in edits:
         s=current[e.stroke_id]
         state=s.tool_state or {}
@@ -162,7 +160,7 @@ def _actions(session, edits, reason, observation_id, *, retire_ids=(), additions
                 lengths=[math.dist(a,b) for a,b in zip(e.points,e.points[1:])]
                 split=math.fsum(lengths[:i])/math.fsum(lengths)
                 first_meta[WIDTH_KEY]=width_profile.interval(0.,split).to_dict()
-        actions.append(session._draw_action(points,action_id=aid(),stroke_id=e.stroke_id,
+        actions.append(session._draw_action(points,action_id=next(generated_ids),stroke_id=e.stroke_id,
             target_stroke_id=e.stroke_id,revision_of=e.stroke_id,kind="replace_stroke",
             pressure=pressures,metadata=first_meta,**common))
         if i is not None:
@@ -170,13 +168,13 @@ def _actions(session, edits, reason, observation_id, *, retire_ids=(), additions
             second_meta["split_fragment"]="second"
             if width_profile is not None:
                 second_meta[WIDTH_KEY]=width_profile.interval(split,1.).to_dict()
-            actions.append(session._draw_action(e.points[i:],action_id=aid(),
+            actions.append(session._draw_action(e.points[i:],action_id=next(generated_ids),
                 stroke_id=e.new_stroke_id,pressure=pressure[i:],metadata=second_meta,**common))
     from ..session.drawing_session import _COMPAT_STAGE, _tool_payload
     oid, source, why = session._provenance(observation_id=observation_id,
         source_observation="explicit stroke family rewrite", reason=reason)
     for sid in retire_ids:
-        actions.append(DrawingAction(action_id=aid(),kind="delete_stroke",stage=_COMPAT_STAGE,
+        actions.append(DrawingAction(action_id=next(generated_ids),kind="delete_stroke",stage=_COMPAT_STAGE,
             target_stroke_id=sid,tool=_tool_payload("hard_eraser",None,None),
             observation_id=oid,source_observation=source,reason=why))
     # Only the ordinary draw kwargs are accepted, not arbitrary action kinds,
@@ -192,7 +190,7 @@ def _actions(session, edits, reason, observation_id, *, retire_ids=(), additions
         if not isinstance(sid,str) or not sid.strip() or sid in occupied:
             raise ValueError("addition requires a distinct new stroke ID")
         occupied.add(sid)
-        actions.append(session._draw_action(action_id=aid(),observation_id=oid,
+        actions.append(session._draw_action(action_id=next(generated_ids),observation_id=oid,
             source_observation=source,reason=why,**values))
     allowed_erase={"points","stroke_id","width","strength","tool","layer","part","pressure"}
     for spec in erasures:
@@ -203,7 +201,7 @@ def _actions(session, edits, reason, observation_id, *, retire_ids=(), additions
         if not isinstance(sid,str) or not sid.strip() or sid in occupied:
             raise ValueError("erasure requires a distinct fresh stroke ID")
         occupied.add(sid)
-        actions.append(session._erase_path_action(action_id=aid(),observation_id=oid,reason=why,**values))
+        actions.append(session._erase_path_action(action_id=next(generated_ids),observation_id=oid,reason=why,**values))
     return actions
 
 

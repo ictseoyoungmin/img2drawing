@@ -2,6 +2,17 @@
 
 All notable public changes to `img2drawing` are documented here. Internal development history and older dogfood notes remain in [`dev/CHANGELOG.md`](dev/CHANGELOG.md).
 
+## Unreleased — v1.6.0
+
+- Preview local edits at output resolution with bounded reuse and full-render fallback.
+- Compare two independently marked visible contours and distinguish endpoint drift from bow.
+- Sample pressure events and sharp turns alongside smooth spans in a single editable path.
+- Reduce repeated history traversal on bulk input and preserve validation across undo and replay.
+- Fork a session with its retained inspections into another working directory.
+- Request an exact number of sampled history positions with an explicit replay budget.
+
+[Development scope and measurements](dev/planning/vnext/V16_DRAWING_REVIEW.md)
+
 ## v1.5.1 — Editing and replay reliability
 
 - Preserve verified timelapse bundles across failed retries. Protect unrelated files and

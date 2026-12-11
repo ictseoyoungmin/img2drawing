@@ -23,6 +23,11 @@ Also name false ownership when present:
 - “context diagonal has no visible plane/edge owner”;
 - “rifle rail overlaps the torso without a resolved front/behind handoff.”
 
+For two edges that meet the right endpoints but still feel wrong, check the intervening turn.
+Use [explicit open contour comparison](../observation/measuring-boundaries.md) on one continuous
+visible interval. Reopen placement when both ends drift together. Review local curvature when
+the endpoints agree but the middle swings away. Always re-read the surrounding form after editing.
+
 ## Scope
 
 Use a global correction when pose, mass, balance, scale, orientation, topology, depth propagation,

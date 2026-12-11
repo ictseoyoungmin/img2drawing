@@ -98,9 +98,9 @@ Open only the leaf that owns the current problem; use the listed public names.
 
 | Need | Public helper entrypoints | Detailed operation and limits |
 |---|---|---|
-| Observe geometry and likeness | `LandmarkSet`, comparisons, `portrait_likeness_packet` | [Measurements](../observation/measuring-boundaries.md), [portrait](../review/portrait-likeness.md) |
+| Observe geometry and likeness | `LandmarkSet`, `compare_contours`, `portrait_likeness_packet` | [Measurements](../observation/measuring-boundaries.md), [portrait](../review/portrait-likeness.md) |
 | Author projected scaffold | `ProjectedVolume`, `VolumeStation`, `ProjectionCamera`; explicit guide/edit helpers | [Gesture and masses](../construction/gesture-and-masses.md) |
-| Sample or edit explicit strokes | `sample_cubic_bezier`, `resample_polyline`, `pressure_along_path`, `curve_join`, `deform_interval`, `StrokeEdit`, `apply_stroke_edits`, `transform_strokes`, `preview_stroke_edits` | [Stroke dynamics](../markmaking/stroke-dynamics.md) |
+| Sample or edit explicit strokes | `sample_pressure_curve`, `sample_cubic_bezier`, `resample_polyline`, `pressure_along_path`, `curve_join`, `deform_interval`, `StrokeEdit`, `apply_stroke_edits`, `transform_strokes`, `preview_stroke_edits` | [Stroke dynamics](../markmaking/stroke-dynamics.md) |
 | Inspect tonal deposits and correct selected pressure | `inspect_tonal_interval`, `TonalPressureAdjustment`, `prepare_tonal_pressure_edits`, `ContactWidthProfile` | [Broad graphite](../markmaking/broad-graphite.md) |
 | Inspect tone/overlap | `TonalPatch`, `inspect_tonal_patches`, `inspect_tonal_proposals`, `TonalBandProbe`, `inspect_contact_overlap` | [Value and edge](../description/value-edge-and-graphite.md) |
 | Edit meaningful stroke groups and recheck dependencies | `SemanticGroup`, `record_semantic_groups`, `inspect_semantic_groups`, `review_semantic_group`, `prepare_group_transform`, `retire_group_guides` | [Authored element navigation](../review/authored-element-navigation.md) |
@@ -419,3 +419,5 @@ read renderer internals
   -> imitate implementation details
   -> draw through a bespoke raster script
 ```
+
+[Local preview with `DrawingPreview`](../output/render-profile-and-replay.md#exact-local-preview-between-edits)

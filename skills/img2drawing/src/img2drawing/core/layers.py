@@ -204,12 +204,16 @@ class LayerDocument:
     def assert_element_editable(self, element_id):
         self.assert_editable(self.layer_for(element_id))
 
-    def add_element(self, element_id, layer_id=None, *, after_id=None):
+    def _addition(self, element_id, layer_id):
         sid = _text(element_id, "element_id")
         lid = self.active_layer_id if layer_id is None else layer_id
         if self.node(lid).kind != "paint":
             raise ValueError("new elements require a paint layer")
         self.assert_editable(lid)
+        return lid, sid
+
+    def add_element(self, element_id, layer_id=None, *, after_id=None):
+        lid, sid = self._addition(element_id, layer_id)
         if any(sid in ids for ids in self.members.values()):
             raise ValueError(f"duplicate layer element identity: {sid}")
         members = dict(self.members)
@@ -229,7 +233,9 @@ class LayerDocument:
         lid = self.layer_for(old_id)
         self.assert_editable(lid)
         _text(new_id, "replacement element_id")
-        if new_id != old_id and any(new_id in ids for ids in self.members.values()):
+        if new_id == old_id:
+            return self
+        if any(new_id in ids for ids in self.members.values()):
             raise ValueError("replacement element already has layer membership")
         members = dict(self.members)
         members[lid] = tuple(new_id if sid == old_id else sid for sid in members[lid])

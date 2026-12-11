@@ -48,6 +48,32 @@ _FIELDS = {
     "gif_disposal",
 }
 
+_DEFAULT_EVERY_N = 4
+_SAMPLING_MODES = ("action", "every_n", "frame_count")
+
+
+def _replay_sampling(final_cursor, mode, every_n, target_frames):
+    """Resolve frame count and optional fixed step without materializing any cursors."""
+    if type(final_cursor) is not int or final_cursor < 0:
+        raise ValueError("final_cursor must be a nonnegative integer")
+    if mode not in _SAMPLING_MODES:
+        raise ValueError(f"timelapse mode must be one of {_SAMPLING_MODES}")
+    if mode == "frame_count":
+        if every_n is not None:
+            raise ValueError("every_n cannot be combined with mode='frame_count'")
+        minimum = 2 if final_cursor else 1
+        if type(target_frames) is not int or not minimum <= target_frames <= final_cursor + 1:
+            raise ValueError(f"target_frames must be an integer in [{minimum}, {final_cursor+1}]")
+        return target_frames, None
+    if target_frames is not None:
+        raise ValueError("target_frames requires mode='frame_count'")
+    step = _DEFAULT_EVERY_N if every_n is None else every_n
+    if mode == "action":
+        step = 1
+    if type(step) is not int or step < 1:
+        raise ValueError("every_n must be a positive integer")
+    return 1 + (final_cursor + step - 1) // step, step
+
 
 def _text(value: Any, field: str) -> str:
     result = str(value).strip()
@@ -238,26 +264,22 @@ class RenderProfile:
                    output_scale=output_scale, background_rgba=background_rgba)
 
     def estimate_timelapse(self, final_cursor: int, *, mode: str = "every_n",
-                           every_n: int = 4, max_pixel_work: int = 20_000_000) -> dict:
+                           every_n: int | None = None, target_frames: int | None = None,
+                           max_pixel_work: int = 20_000_000) -> dict:
         """Count sampled working pixels without rendering or allocating a cursor list.
 
         Use the current session cursor or a prospective action count. The minimum
-        interval is for every_n sampling, including both endpoints. None means
-        even the required endpoints exceed the budget. GIF bytes and per-frame
-        composition limits are separate checks.
+        interval is for every_n sampling (default 4), including both endpoints.
+        Use mode="frame_count" with target_frames to plan an exact number of
+        distinct cursors. max_target_frames is the largest count that fits, or
+        None when the required endpoints alone exceed the budget. GIF bytes
+        and per-frame composition limits are separate checks.
         """
-        if type(final_cursor) is not int or final_cursor < 0:
-            raise ValueError("final_cursor must be a nonnegative integer")
-        if mode not in ("action", "every_n"):
-            raise ValueError("timelapse mode must be 'action' or 'every_n'")
-        step = 1 if mode == "action" else every_n
-        if type(step) is not int or step < 1:
-            raise ValueError("every_n must be a positive integer")
+        frames, _ = _replay_sampling(final_cursor, mode, every_n, target_frames)
         if type(max_pixel_work) is not int or max_pixel_work < 1:
             raise ValueError("max_pixel_work must be a positive integer")
 
         pixels = self.canvas_width * self.canvas_height * (self.output_scale * self.supersample) ** 2
-        frames = 1 + (final_cursor + step - 1) // step
         endpoints = 2 if final_cursor else 1
         slots = max_pixel_work // pixels
         minimum_step = None
@@ -272,6 +294,7 @@ class RenderProfile:
             "max_pixel_work": max_pixel_work,
             "within_budget": frames <= slots,
             "minimum_every_n": minimum_step,
+            "max_target_frames": min(slots, final_cursor + 1) if slots >= endpoints else None,
         }
 
     def validate_history(self, history) -> None:

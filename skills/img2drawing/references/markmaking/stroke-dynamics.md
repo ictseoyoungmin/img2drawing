@@ -54,6 +54,37 @@ with uneven sampling. Inspect endpoint gap and tangent change with
 `curve_join`, and apply endpoint-locked local displacement with
 `deform_interval`. No automatic beautification or smoothing of actual cusps.
 
+### One continuous stroke with a hard turn or short accent
+
+Use `sample_pressure_curve` when a single boundary turns sharply or a short pressure
+peak must survive coarse sampling. A garment seam may turn through a corner and release
+on the far side. Keep separate strokes where the owner changes or contact breaks.
+
+```python
+from img2drawing.authoring import sample_pressure_curve
+
+points, pressure = sample_pressure_curve(
+    anchors, corners=(2,),  # the third anchor is an intentional turn
+    pressure_knots=[(0, .2), (.3, .85), (.85, .6), (1, 0)],
+    spacing=3, tolerance=.15,
+)
+session.draw(points, pressure=pressure, role="contour", tool="continuous_pencil",
+             observation_id=observation_id)
+```
+
+Use ordered `(x, y)` anchors in logical pixels. The helper passes through every anchor,
+using a centripetal Catmull–Rom spline between the ends and declared corners. Choose
+distinct zero-based interior indices for `corners`, or omit it for a smooth interval.
+Each pressure knot pairs a normalized distance along the flattened path with a pressure
+in [0, 1]. Positions increase strictly from 0 to 1. Every knot receives a sample even
+when the entire accent fits inside one spacing step. Inspect the rendered result at
+delivery size because pencil contact and grain still affect visible weight and tips.
+
+`spacing` sets the maximum distance between samples. `tolerance` controls curve
+flattening in logical pixels (.005–1). Use lists or tuples with 2–1,024 anchors and
+2–256 pressure knots. The limit is 16,384 output points. The session records the
+explicit points and pressure. Keep the input anchors separately for later resampling.
+
 To apply geometry edits, import `StrokeEdit` and `apply_stroke_edits` from
 `img2drawing.authoring`. The latter takes a session, explicit edit records,
 reason and observation_id. `transform_strokes(session, stroke_ids, matrix)`

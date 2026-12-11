@@ -24,7 +24,7 @@ Paths here are relative to `references/`; `SKILL.md` uses the `references/...` p
 ## Observation
 
 - `observation/visual-observation.md` — open when: reading or re-reading geometry, projection, depth, overlap, or identity evidence; owns: evidence gathering and whole ↔ relation ↔ part observation.
-- `observation/measuring-boundaries.md` — open when: bounded measurements or ambiguous boundaries would help; owns: measurement limits and evidence-versus-inference boundary.
+- `observation/measuring-boundaries.md` — open when: bounded measurements or ambiguous boundaries would help; owns: measurement limits, open contour comparison, and evidence-versus-inference boundary.
 
 ## Construction
 

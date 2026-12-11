@@ -207,6 +207,14 @@ def verify_runtime_freeze(freeze: dict) -> None:
         )
 
 
+    if tuple(map(int, release.groups())) >= (1, 6):
+        from img2drawing import inspection, observation, session
+
+        for module in (inspection, observation, session):
+            field = module.__name__.split(".")[-1] + "_exports"
+            assert freeze.get(field) == sorted(module.__all__), f"{field} drift"
+
+
 def main() -> None:
     assert not (ROOT / "GATES.md").exists(), "retired root GATES.md reappeared"
     assert not (ROOT / "HANDOFF.md").exists(), "retired root HANDOFF.md reappeared"

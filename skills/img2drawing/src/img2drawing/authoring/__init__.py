@@ -4,6 +4,7 @@
   public ``DrawingSession.draw`` kwargs with recorded markmaking provenance.
 - ``retune_stroke`` / ``retune_strokes``: change material while preserving authored geometry.
 - ``sample_catmull_rom``: deterministic smooth sampling for an observed smooth interval.
+- ``sample_pressure_curve``: preserve anchors, hard corners and pressure changes on one path.
 - ``observe_pose`` / ``author_initial_construct`` / ``inspect_initial_construct``: the
   observed first-construction facade (also exported from the package root).
 
@@ -38,6 +39,7 @@ from .sampling import resample_polyline, sample_cubic_bezier, pressure_along_pat
 from .stroke_edits import StrokeEdit, transform_strokes, apply_stroke_edits, preview_stroke_edits
 from .semantic_groups import SemanticGroup, record_semantic_groups, inspect_semantic_groups, review_semantic_group, prepare_group_transform, retire_group_guides
 from .curves import sample_catmull_rom
+from .pressure_curve import sample_pressure_curve
 from .markmaking import (
     MARKMAKING_SCHEMA,
     MATERIAL_POLICIES,
@@ -120,4 +122,5 @@ __all__ = [
     "retune_stroke",
     "retune_strokes",
     "sample_catmull_rom",
+    "sample_pressure_curve",
 ]

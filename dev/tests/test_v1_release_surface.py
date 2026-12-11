@@ -352,9 +352,11 @@ def test_development_publish_manifest_is_rejected(development_contract, tmp_path
     ("session_member", "session surface drift"),
     ("authoring_export", "authoring export drift"),
 ])
-def test_development_contract_rejects_incomplete_layer_authority(
-        development_contract, change, message):
-    policy, _, frozen = development_contract
+def test_current_contract_rejects_incomplete_layer_authority(change, message):
+    # Mutate the current surface. The historical 1.5.0.dev0 fixture still owns
+    # development-metadata tests and predates later authoring helpers.
+    policy = _policy()
+    frozen = json.loads(policy.release_context()["runtime_freezes"][0].read_text())
     layers = frozen["document_layers"]
     if change == "missing":
         del frozen["document_layers"]
@@ -422,3 +424,27 @@ def _run_publisher_fixture(tmp_path, version, *, stable):
     assert expected in result.stdout
     assert not sentinel.exists()
     assert not (tmp_path / "dist").exists()
+
+
+@pytest.mark.parametrize("namespace,member", [
+    ("observation", "compare_contours"),
+    ("session", "fork_session"),
+    ("inspection", "DrawingPreview"),
+])
+def test_review_contract_checks_each_public_namespace(namespace, member):
+    policy = _policy()
+    frozen = json.loads(policy.release_context()["runtime_freezes"][0].read_text())
+    key = namespace + "_exports"
+    frozen[key].remove(member)
+    with pytest.raises(AssertionError, match=key + " drift"):
+        policy.verify_runtime_freeze(frozen)
+
+
+def test_review_development_contract_keeps_stable_publication_separate():
+    policy = _policy()
+    dev = policy.release_context("1.6.0.dev0")
+    stable = policy.release_context("1.5.1")
+    assert dev["development"]["publish"] is False
+    assert dev["manifest"] == stable["manifest"]
+    assert dev["runtime_freezes"] != stable["runtime_freezes"]
+    assert dev["published_stable"] == "1.5.1"

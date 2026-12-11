@@ -36,6 +36,9 @@ Historical records may describe a state that was true at the time they closed. T
 
 ## Current work
 
+[Drawing review and editable production](V16_DRAWING_REVIEW.md) tracks 1.6.0.dev0.
+Use the development contract for this source tree and the stable tag for production.
+
 [**GitHub Release v1.5.1**](https://github.com/ictseoyoungmin/img2drawing/releases/tag/v1.5.1)
 is the latest published stable version. See the [maintenance notes](../../../docs/releases/v1.5.1.md)
 for editing, recovery and replay changes and [STATUS.md](STATUS.md) for verification results.

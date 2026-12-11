@@ -1,6 +1,10 @@
 # img2drawing architecture contract
 
 Status: **CURRENT MAIN INVARIANTS**
+
+The 1.6.0.dev0 branch uses [a separate development contract](../../release/development/CONTRACT_FREEZE_V1_6_0_DEV0.json).
+The preview cache is disposable. Only a fresh inspection supports a finish.
+Observed contour comparisons accept explicit visible intervals and never generate marks.
 Updated: 2026-12-11
 
 This document describes durable architecture invariants for current `main`. It is not a release

@@ -302,12 +302,12 @@ def retire_group_guides(session, plan_id, group_id, guide_ids, *, reason, observ
             raise ValueError("retirement accepts only explicitly declared current guides")
         oid, source, why = session._provenance(observation_id=observation_id,
                          source_observation="explicit semantic group guide retirement", reason=reason)
-        from ..session.drawing_session import _COMPAT_STAGE, _tool_payload, _action_id
+        from ..session.drawing_session import _COMPAT_STAGE, _tool_payload, _batch_action_ids
         ink_ids = {e.element_id for e in session.current_ir().ink_elements}
         actions = []
+        ids = _batch_action_ids(session._agent, actions)
         for sid in selected:
-            aid = _action_id(session._agent.history, None,
-                             session._agent.executed_action_ids | {a.action_id for a in actions})
+            aid = next(ids)
             if sid in ink_ids:
                 actions.append(InkAction(aid, "ink.delete", sid, None, oid, source, why))
             else:

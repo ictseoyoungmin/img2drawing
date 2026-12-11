@@ -77,6 +77,7 @@ class RuntimeCapabilities:
         "img2drawing.authoring.resample_polyline",
         "img2drawing.authoring.sample_cubic_bezier",
         "img2drawing.authoring.pressure_along_path",
+        "img2drawing.authoring.sample_pressure_curve",
         "img2drawing.authoring.curve_join",
         "img2drawing.authoring.deform_interval",
         "img2drawing.authoring.StrokeEdit",
@@ -101,6 +102,8 @@ class RuntimeCapabilities:
     )
     observation_helpers: tuple[str, ...] = (
         "img2drawing.inspection.inspect_tonal_interval",
+        "img2drawing.inspection.DrawingPreview",
+        "img2drawing.session.fork_session",
         "img2drawing.inspection.inspect_contact_overlap",
         "img2drawing.inspection.TonalBandProbe",
         "img2drawing.inspection.inspect_tonal_bands",
@@ -113,6 +116,7 @@ class RuntimeCapabilities:
         "img2drawing.observation.compare_landmarks",
         "img2drawing.observation.compare_portrait_landmarks",
         "img2drawing.observation.portrait_likeness_packet",
+        "img2drawing.observation.compare_contours",
         "img2drawing.observation.compare_ratios",
         "img2drawing.observation.compare_axes",
         "img2drawing.observation.cross_section",
@@ -121,6 +125,7 @@ class RuntimeCapabilities:
     )
     render_profile_entrypoints: tuple[str, ...] = (
         "RenderProfile.canonical",
+        "RenderProfile.estimate_timelapse",
         "RenderProfile.opacity_normalized",
     )
     output_entrypoints: tuple[str, ...] = (

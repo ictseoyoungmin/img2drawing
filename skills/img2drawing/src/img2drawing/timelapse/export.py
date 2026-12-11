@@ -22,14 +22,14 @@ from PIL import Image
 from .._version import __version__
 from ..core.digest import sha256_file
 from ..render.artifact import action_log_sha256, render_history_at, rgb_sha256
-from ..render.profile import RenderProfile
+from ..render.profile import RenderProfile, _DEFAULT_EVERY_N, _SAMPLING_MODES, _replay_sampling
 from .delta_pack import DeltaPackWriter, iter_frames, read_info
 from .frames import FastFrameSource, InkFrameSource, inspect_fast_path_eligibility
 from .gif import encode_gif, gif_final_frame_error, save_gif, save_gif_frames
 
 REPLAY_EXPORT_SCHEMA = "img2drawing.replay_export.v2"
 BACKENDS = ("auto", "fast", "canonical")
-SAMPLING_MODES = ("action", "every_n")
+SAMPLING_MODES = _SAMPLING_MODES
 
 _CANONICAL_GIF_TOLERANCE = {"max_channel_error": 24, "mean_channel_error": 2.0}
 _FAST_GIF_TOLERANCE = {"max_channel_error": 32, "mean_channel_error": 4.0}
@@ -44,18 +44,20 @@ class ReplayExport:
     frame_dir: Path
 
 
-def sample_cursors(final_cursor: int, mode: str = "every_n", every_n: int = 4) -> list[int]:
-    """Cursors ``0, n, 2n, …, final``; cursor N is the state after the first N actions."""
+def sample_cursors(final_cursor: int, mode: str = "every_n", every_n: int | None = None,
+                   *, target_frames: int | None = None) -> list[int]:
+    """Sample from 0 to final_cursor, including both endpoints (default step 4).
 
-    if mode not in SAMPLING_MODES:
-        raise ValueError("timelapse mode must be 'action' or 'every_n'")
-    step = 1 if mode == "action" else every_n
-    if int(step) != step or step < 1:
-        raise ValueError("every_n must be a positive integer")
-    cursors = list(range(0, int(final_cursor) + 1, int(step)))
-    if cursors[-1] != int(final_cursor):
-        cursors.append(int(final_cursor))
-    return cursors
+    With mode="frame_count" choose exactly target_frames distinct positions
+    by rounding equal intervals to the nearest cursor, half steps forward.
+    """
+    count, step = _replay_sampling(final_cursor, mode, every_n, target_frames)
+    if step is not None:
+        return [*range(0, final_cursor, step), final_cursor]
+    if count == 1:
+        return [0]
+    intervals = count - 1
+    return [(i * final_cursor + intervals // 2) // intervals for i in range(count)]
 
 
 def _frame_record(history, index: int, cursor: int, **fields: Any) -> dict[str, Any]:
@@ -91,7 +93,8 @@ def _check_gif(gif_path: Path, final_path: Path, tolerance: dict, max_gif_bytes:
     gif_bytes = gif_path.stat().st_size
     if gif_bytes > int(max_gif_bytes):
         raise ValueError(f"replay GIF size budget exceeded: {gif_bytes:,} bytes, limit {int(max_gif_bytes):,}. "
-                         "Increase every_n or explicitly raise max_gif_bytes; disposal 2/3 requires full frames.")
+                         "Increase every_n, lower target_frames or explicitly raise max_gif_bytes. "
+                         "Disposal 2/3 requires full frames.")
     max_error, mean_error = gif_final_frame_error(gif_path, final_path)
     within = max_error <= tolerance["max_channel_error"] and mean_error <= tolerance["mean_channel_error"]
     if not within:
@@ -347,7 +350,8 @@ def export_timelapse(
     *,
     session_id: str,
     mode: str = "every_n",
-    every_n: int = 4,
+    every_n: int | None = None,
+    target_frames: int | None = None,
     backend: str = "auto",
     max_pixel_work: int = 20_000_000,
     max_gif_bytes: int = 25_000_000,
@@ -360,6 +364,8 @@ def export_timelapse(
 ) -> ReplayExport:
     """Export ``history`` action 0 → latest as ``timelapse.gif`` plus a replay manifest.
 
+    Set ``mode="frame_count"`` and ``target_frames`` for exactly that many sampled
+    cursors, including both endpoints. Omit ``every_n`` in this mode.
     ``backend``: ``"auto"`` picks the exact fast path when eligible and ffmpeg exists,
     ``"fast"`` requires it, ``"canonical"`` re-renders every frame as PNG. Frame PNGs are
     always written by the canonical path and only on request (``materialize_frames``) by
@@ -378,21 +384,26 @@ def export_timelapse(
     if profile.gif_loop > 65535:
         raise ValueError("GIF loop must be in [0,65535]")
     estimate = profile.estimate_timelapse(
-        history.cursor, mode=mode, every_n=every_n, max_pixel_work=max_pixel_work,
+        history.cursor, mode=mode, every_n=every_n, target_frames=target_frames,
+        max_pixel_work=max_pixel_work,
     )
     pixel_work = estimate["pixel_work"]
     if not estimate["within_budget"]:
         step = estimate["minimum_every_n"]
         if step is None:
+            setting = "target_frames" if mode == "frame_count" else "every_n"
             hint = (f"Required endpoints alone cost {estimate['minimum_pixel_work']:,}. "
-                    "Changing every_n cannot fit this budget. Raise max_pixel_work.")
+                    f"Changing {setting} cannot fit this budget. Raise max_pixel_work.")
+        elif mode == "frame_count":
+            hint = (f"Use target_frames={estimate['max_target_frames']} or fewer, "
+                    "or raise max_pixel_work.")
         else:
             hint = f"Use mode='every_n' with every_n={step} or higher, or raise max_pixel_work."
         raise ValueError(
             f"replay pixel-work budget exceeded: {pixel_work:,} required for "
             f"{estimate['frame_count']} frames, limit {max_pixel_work:,}. {hint}"
         )
-    cursors = sample_cursors(history.cursor, mode, every_n)
+    cursors = sample_cursors(history.cursor, mode, every_n, target_frames=target_frames)
 
     selected, fallback_reason = backend, None
     if backend != "canonical":
@@ -512,7 +523,8 @@ def _stage_replay(history, profile, output, cursors, *, session_id, backend, sel
         "render_profile_digest": profile.digest(),
         "sampling": {
             "mode": mode,
-            "every_n": every_n if mode == "every_n" else None,
+            "every_n": (every_n or _DEFAULT_EVERY_N) if mode == "every_n" else None,
+            **({"target_frames": len(cursors)} if mode == "frame_count" else {}),
             "action_zero_included": cursors[0] == 0,
             "latest_included": cursors[-1] == history.cursor,
             "cursor_semantics": "cursor N is state after the first N authored actions",
