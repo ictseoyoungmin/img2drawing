@@ -44,14 +44,17 @@ for surface-value continuity.
 
 ## Dark fabric beside hardware
 
-Follow a lit ridge from its tension point into compression. Where cloth covers
-a hard edge, separate the contact shadow from the reflection. Compare the two
-surfaces under the same light. Try tapering the ridge where it turns away,
-keeping the dark cloth connected. End or shift a sharp glint at the observed
-bevel, even if the silhouette continues. Glossy fabric can also have a hard
-highlight, so check where each light actually breaks. If both surfaces become
-identical stripes at page size, revisit the lengths and endpoints before
-adding texture.
+Follow the lit fold from tension into compression and the metal glint to
+its bevel. Compare where each reflection widens, fades or stops. Look for
+the contact shadow where the cloth covers the hard edge. Glossy fabric
+can carry a sharp reflection of its own.
+
+If a soft fold looks metallic on reduction, keep the bevel glint fixed
+and try removing the cloth accent. Where the reference still shows reflected
+light, try a shorter taper that breaks as the ridge turns away. In mixed
+work, cutting back white ink can expose an existing graphite turn. Reject
+the edit if it flattens the fold, cuts the dark cloth in two or carries
+the glint across the contact. Check both surfaces together at page size.
 
 ## Hatch needs a causal owner
 

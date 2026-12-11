@@ -1,12 +1,12 @@
 # img2drawing current status
 
-Updated: 2026-12-11
+Updated: 2026-12-12
 
 ```text
 PUBLISHED STABLE:   v1.6.0 · actual tag and four uploaded assets observed
 PUBLISHED TAG:      v1.6.0 · 5879292689b93ca51757e37227a2d1ccc38cb718
 PREVIOUS TAG:       v1.5.1 · 566a3ca404b453920852d1e3919faaa8476e04fb
-CURRENT SOURCE:     1.7.0.dev0
+CURRENT SOURCE:     1.7.0.dev1
 CURRENT RENDERER:   img2drawing-pencil/11 default · normalized graphite v1/v2/v3 and opt-in mixed-media v1/v2/v3
 RENDERER POLICY:    one engine · immutable per-session material contracts · no automatic migration or v12
 CURRENT WORK:       v1.7.0 · quality promotion on hold after paired evaluation
@@ -17,7 +17,7 @@ S04 CLASSIFICATION: CLOSED / NO RENDERER CHANGE · historical v11 campaign
 R1 REFACTOR:        CLOSED · one session/render/timelapse architecture; v11 golden preserved
 S05 REPLAY BOUNDARY: CLOSED by R1 · historical v9/v10 exact authority: img2drawing==1.0.3
 GRAPH CLEANUP:      Slice A–E CLOSED; conditional mixed-media leaves are governed by the same graph checks
-PACKAGE VERSION:    1.7.0.dev0
+PACKAGE VERSION:    1.7.0.dev1
 HISTORICAL REPLAY:  existing release tags/freezes remain immutable pixel authority
 MAIN RELEASE CI:    v1.6.0 · PASS · 48789654362
 PUBLISH WORKFLOW:   .github/workflows/publish-release.yml
@@ -46,8 +46,10 @@ met their budgets. No confirmed critical defect was recorded. The candidate
 missed the predeclared visual threshold. Keep the stable README and tag.
 Retain the observed sessions for diagnosis and use fresh cases to test a successor.
 
+A [new study](../../benchmarks/drawing_quality/ROUND_2.md) uses the existing normalized pencil profile on both arms of the fresh portrait. This changes the study condition and preserves the product default.
+
 The opt-in comparison accepts prepared receipts. Signed separation stays in the
-development harness. The [development target](../../release/development/v1.7.0.dev0.json)
+development harness. The [development target](../../release/development/v1.7.0.dev1.json)
 does not authorize publication. v1.6.0 remains the stable release.
 
 ## Published v1.6.0 release

@@ -28,12 +28,24 @@ On a receding surface, select two edges known to share that plane. Compare their
 tilts and the separation at a near and a distant section with the reference.
 Check any visible horizon evidence independently. Nearly parallel fragments
 give unstable vanishing points. Preserve their observed interval changes.
-
-For a chair on paving, locate the visible feet against adjacent joints and
-follow the cast shadow from each visible contact. Stop a paving joint at the
-foot it passes behind. Reject a cleaner grid that makes the chair float.
 At page size, soften distant marks that overpower the support unless the
 reference or intended emphasis calls for that contrast.
+
+## Keep the contact and the open space
+
+For a chair on paving, locate the visible feet against adjacent joints.
+Stop a joint at the foot it passes behind. Follow each visible cast shadow
+out from its contact on the ground plane. If a white slit lifts a planted
+foot, check for an overlong light edge or a shadow stopping short. Trim the
+light or bring the shadow to the observed contact. Leave a real gap under
+a raised foot.
+
+At page size, look through the space between the legs. If separate shadow
+fragments line up like an extra rail, try removing the offending fragment
+while keeping the dark at the foot. Preserve real braces and the direction
+of the cast. If a slit remains, [compare two edits](../api/layers-and-exchange.md#compare-tonal-edits).
+One clears the opening alone. The other also restores contact. Reject edits
+that merge separate supports or leave a planted foot floating.
 
 Do not add background texture while feet, support, or major spatial relations remain
 uncertain. Context should clarify scale, depth, and grounding with the smallest sufficient

@@ -7,8 +7,11 @@ import os
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
+from PIL import Image, ImageDraw
+
+from ..core.digest import sha256_file
 from ..inspection.tonal import _delta_arrays, _measure_delta, _verified_cached_renders, gray
-from ..inspection.tonal_patches import _inputs, _measure, _slices
+from ..inspection.tonal_patches import TonalPatch, _inputs, _measure, _slices
 from ..render.layer_export import _publish_file
 from .element_edits import ElementEditProposal, preview_element_edits
 from .stroke_edits import preview_stroke_edits
@@ -46,8 +49,59 @@ def _preview(session, proposal, path, reason, observation_id):
                                 observation_id=observation_id, **args)
 
 
+def _boxes(patches, shape, subject_shape, scale):
+    # Identical pixel-center convention to the numeric comparison.
+    def rect(box, size, factor):
+        ys, xs = _slices(box, size, factor)
+        return xs.start, ys.start, xs.stop, ys.stop
+
+    return [(rect(p.subject_box, subject_shape, 1), rect(p.canvas_box, shape, scale))
+            for p in patches]
+
+
+def _comparison(staged, subject, base, names, patches, boxes, folder):
+    # At most six columns by five rows. Work from existing full images, one at
+    # a time. A reference can have different framing from a drawing.
+    paths = [subject, base] + [staged / f"candidate-{i:02d}.png"
+                              for i in range(1, len(names) + 1)]
+    titles = ["Reference", "Before"] + [f"Edit {i}" for i in range(1, len(names) + 1)]
+    tile = 400
+    width = tile + 16
+    def detail_height(box):
+        left, top, right, bottom = box
+        return max(1, min(tile, round(tile * (bottom - top) / (right - left))))
+
+    heights = [tile] + [max(map(detail_height, pair)) for pair in boxes]
+    out = staged / "comparison.png"
+    with Image.new("RGB", (len(paths)*width, sum(heights) + 32*len(heights)),
+                   (240, 240, 236)) as sheet:
+        labels = ImageDraw.Draw(sheet)
+        for col, path in enumerate(paths):
+            x, y = col * width + 8, 0
+            with Image.open(path) as image:
+                for row, height in enumerate(heights):
+                    label = titles[col] if not row else f"{titles[col]} / Detail {row}"
+                    labels.text((x, y + 6), label, fill=(32, 34, 33), font_size=15)
+                    box = None if not row else boxes[row - 1][int(col != 0)]
+                    with image.crop(box) as view:
+                        # Fill transparency before resizing to preserve white paper.
+                        with view.convert("RGBA") as rgba, Image.new("RGB", view.size, "white") as page:
+                            page.paste(rgba, mask=rgba.getchannel("A"))
+                            ratio = min(tile / page.width, height / page.height)
+                            size = tuple(max(1, round(v * ratio)) for v in page.size)
+                            with page.resize(size, Image.Resampling.LANCZOS) as fitted:
+                                sheet.paste(fitted, (x + (tile - fitted.width)//2,
+                                                     y + 24 + (height - fitted.height)//2))
+                    y += height + 32
+        sheet.save(out)
+    return {"image": str(folder / out.name), "sha256": sha256_file(out),
+            "edit_order": list(names), "detail_order": [p.label for p in patches],
+            "preview_only": True}
+
+
 def inspect_tonal_proposals(session, proposals, chains, out_dir, *, reason, observation_id,
-                            plans=(), deadband=8/255, cached_renders=None, max_pixel_work=100_000_000):
+                            plans=(), deadband=8/255, cached_renders=None, max_pixel_work=100_000_000,
+                            review_patches=()):
     """Compare 1–4 caller-authored alternatives without applying or ranking them.
 
     Each alternative is an ElementEditProposal or a mapping of edits/retire_ids/
@@ -55,6 +109,8 @@ def inspect_tonal_proposals(session, proposals, chains, out_dir, *, reason, obse
     observation and reason do not replace provenance on prepared actions.
     All alternatives share the same base, chains and area plans. Candidate
     reports bind the existing preview action digest, state and pixel hash.
+    Optionally supply 1–4 TonalPatch pairs to see the whole page and those
+    details in comparison.png. This display sheet cannot certify a finish.
     """
     if not isinstance(proposals, Mapping) or not 1 <= len(proposals) <= 4:
         raise ValueError("choose 1–4 named proposals")
@@ -76,6 +132,12 @@ def inspect_tonal_proposals(session, proposals, chains, out_dir, *, reason, obse
                 raise ValueError("ambiguous element edit proposal")
         elif not isinstance(proposal, Mapping) or set(proposal) - allowed:
             raise ValueError("proposals contain unsupported edit fields")
+    if not isinstance(review_patches, (tuple, list)) or len(review_patches) > 4:
+        raise ValueError("review_patches must be a list or tuple of up to four TonalPatch pairs")
+    review_patches = tuple(review_patches)
+    if (not all(isinstance(p, TonalPatch) for p in review_patches)
+            or len({p.label for p in review_patches}) != len(review_patches)):
+        raise ValueError("review_patches require distinct labeled TonalPatch pairs")
     folder = Path(out_dir)
     with session._lock:
         subject_path = session.require_reference("tonal proposal comparison")
@@ -103,6 +165,7 @@ def inspect_tonal_proposals(session, proposals, chains, out_dir, *, reason, obse
             for p in patches:
                 _slices(p.subject_box, subject.shape)
                 _slices(p.canvas_box, shape, scale)
+        boxes = _boxes(review_patches, shape, subject.shape, scale)
         if folder.exists() or folder.is_symlink():
             raise FileExistsError(f"tonal proposal destination already exists: {folder}")
         folder.parent.mkdir(parents=True, exist_ok=True)
@@ -136,6 +199,11 @@ def inspect_tonal_proposals(session, proposals, chains, out_dir, *, reason, obse
                     del arrays
                 results[name] = {"image": str(folder / path.name), "preview": preview,
                                  "chains": measure(after), "areas": areas}
+            extra = {}
+            if boxes:
+                base = cache.get(cursor, Path(tmp) / f"{cursor}.png")
+                extra["comparison"] = _comparison(staged, subject_path, base, tuple(results),
+                                                  review_patches, boxes, folder)
             session._assert_subject_current()
             if (session.history_cursor != cursor or session.drawing_state_hash() != state
                     or session.render_profile.digest() != profile_digest):
@@ -144,4 +212,5 @@ def inspect_tonal_proposals(session, proposals, chains, out_dir, *, reason, obse
         return {"base_cursor": cursor, "base_state_hash": state, "profile_digest": profile_digest,
                 "baseline": baseline, "proposals": results, "pixel_work_upper_bound": work,
                 "evidence_binding": "detached previews, not committed renders",
-                "artistic_verdict": "NOT_EVALUATED"}
+                "artistic_verdict": "NOT_EVALUATED",
+                **extra}

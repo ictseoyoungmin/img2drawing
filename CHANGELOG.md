@@ -4,6 +4,12 @@ All notable public changes to `img2drawing` are documented here. Internal develo
 
 ## Unreleased — v1.7.0
 
+- Request a side-by-side page and up to four corresponding details from a tonal
+  comparison via `review_patches`. The reference, current picture and proposed
+  changes stay distinct. No extra drawing pass is needed for the sheet.
+- Reduce repeated graphite contact and texture work while retaining the existing
+  renderer contracts and the default pencil profile.
+
 - Compare guarded ink and mixed edit proposals alongside existing graphite corrections
   on the same tonal patches before committing any change.
 - Refine observation of projected contacts, facial planes, hair, cloth, metal and grounding.

@@ -29,12 +29,18 @@ Avoid repeated equal-width bands, opaque cheek ovals and outlines around shadows
 TonalPatch / TonalAreaPlan and prospective edit inspection when the location of the residual is clear.
 Reject a candidate if local continuity improves but the smile, facial width or edge ownership worsens.
 
-When a shadow cast by hair fades over the cheek, keep the gaze, lid tilt,
-mouth interval and chin turn fixed. Sample the cheek light, turn and shadow
-inside the skin, clear of lashes and outlines. Compare leaving paper open with
-shortening the sharp edge near the lid. If graphite is permitted, also try a
-soft deposit tapering into the light. At final size reject a darker turn that
-joins the eyelid, extends the mouth opening or invents a line across the nose.
+## When a lit cheek turns softly into the jaw
+
+In a high-key portrait, trace the light from cheek to chin. Find any shadow
+the jaw casts on the neck and where its edge fades. If a drawn band cuts across
+that light, compare the current page with a shorter accent confined to the
+contact. For pencil, also try [lightening the broad marks](../description/value-edge-and-graphite.md#compare-a-broad-pencil-family)
+that describe the turn. Preserve a strong edge wherever the subject shows one.
+
+Sample the cheek light, turn and shadow inside the skin, clear of lashes and
+outlines. Check the boundary separately. A softer cheek can still change the
+expression if it swallows the lower lid or extends the mouth opening. Compare
+lid coverage of each iris, mouth corners and chin turn again at delivery size.
 
 ## Scale of evidence
 

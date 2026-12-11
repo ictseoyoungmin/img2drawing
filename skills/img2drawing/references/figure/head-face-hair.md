@@ -40,6 +40,12 @@ A face cross-axis is an orientation aid, not a substitute for head volume.
 Inspect the current face and whole head before refining feature symbols. Reopen the underlying
 volume or orientation when feature geometry cannot explain the observed likeness.
 
+Check each eye where the lids cross the iris. The corners can match even if a
+raised lid exposes more iris and changes a relaxed glance. Compare the visible
+iris height and the slivers of white on each side. If the opening is wrong,
+revisit [lid geometry](facial-features.md) before shading. Check the gaze again
+with the cheeks and mouth in view after changing nearby values.
+
 ## Hair
 
 Hair is solved in three levels:
@@ -73,12 +79,13 @@ or fine strand is a subordinate material accent, not the construction of a clump
 whole head with major values alone before accepting such accents; if separate overlapping
 volumes do not read, retire the obstructing marks and correct the parent clump geometry/value.
 
-At a crossing, follow the upper lock's cast shadow as the gap opens. Compare any
-returning light on the lower lock to the exposed crown. If the bright side
-disappears on reduction, preview removing the longest interior strand while
-keeping the silhouette turns. In ink, try shaping the underside alone or
-cutting back an existing shadow edge. Reject a false white seam that splits
-one lock in two. Keep the version whose overlap survives at whole-head scale.
+At a crossing, follow the upper lock's shadow as the gap opens. Where the
+light continues into a lower curl, check that it still joins the lit mass
+at page size. If parallel dark ribbons break it up, compare removing interior
+strokes with [lightening their broad contact](../description/value-edge-and-graphite.md#compare-a-broad-pencil-family)
+in pencil. In ink, try shaping the underside alone or cutting back an existing
+shadow edge. Preserve the silhouette turns and any visible shadow at the crossing.
+Reject a false white seam that splits one lock in two.
 
 Do not fill the head with parallel strand lines. If removing the strand accents destroys the hair
 read, the mass/clump solution was never closed. Delete or retire the strand field and reopen the

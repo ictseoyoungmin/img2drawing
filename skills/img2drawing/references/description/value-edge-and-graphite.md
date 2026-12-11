@@ -77,28 +77,24 @@ explicit strokes of controlled width, density and pressure. Reserve the larger l
 first; add a local lift only for an observed narrow residual light. Do not repair a flat
 volume by adding more bright marks to its center.
 
-## Recalibrate value when changing material contract
+## Keeping broad pencil marks light
 
-When creating a session with the optional opacity-normalized profile, do not reuse a
-v11 shading recipe as a calibrated value target. Broad width alone does not determine
-value. Read a small actual stroke family, choose light/middle/dark relationships from
-visible form, then preview explicitly selected changes with the existing StrokeEdit
-batch (see `../markmaking/stroke-dynamics.md`). In a continuous plane, use gradual
-pressure approaches and departures and controlled overlapping deposits. Preserve real
-contact boundaries; do not stack stronger round-ended bands to raise an area mean.
-Compare a patch chain both to the original observation and to the previous render:
-reaching the right local mean while increasing false reversals is not closure.
-Reject an unhelpful preview and re-preview only the intended subset before committing.
-For bright thin hardware, preserve the visible interval during the surrounding value
-construction; broad along-path pressure troughs can make a dark plane into alternating
-cells, so they do not automatically express a narrow metallic highlight. Do not draw
-unseen hardware or manufacture white pixels with a separate raster path.
+On default Pencil v11 a broad mark can stay dark even at very low opacity.
+Check a few actual contacts before extending them across a lit plane. If their
+cores merge, [compare a lighter family](#compare-a-broad-pencil-family) or
+retire excess overlap. Watch for gaps where the pressure falls away.
+
+For a **new session only**, consider the optional
+[opacity-normalized profile](../output/render-profile-and-replay.md#explicit-opacity-normalized-contact-profile)
+when light deposits need finer control. Calibrate again on its paper. Keep the
+requested style and the bound profile throughout editing, inspection and replay.
 
 ## Reserve narrow light intervals before rebuilding dark marks
 
 For a narrow light edge on a dark plane, explicitly decide which visible light interval
 belongs to the object, and where the surrounding graphite contacts must stop. Work in
-small reviewed value families rather than cutting broad pressure troughs at every detail.
+small reviewed value families. Broad pressure troughs around thin hardware can
+break a continuous plane into alternating cells.
 Wide rounded strokes across adjacent bays may produce isolated oval shadows; fine adjacent
 marks can retain a brighter seam but may introduce coarse repetitive texture. Neither is
 a universal material recipe. Use a local three-patch comparison (light center and the two
@@ -126,13 +122,6 @@ reference and patch chains. Use stroke edit mappings (`edits`, `retire_ids`,
 `additions`, `erasures`) or a prepared `ElementEditProposal` per name. A single
 comparison can include both. See the [runnable mixed example](../api/layers-and-exchange.md#compare-tonal-edits).
 
-```python
-report = inspect_tonal_proposals(session, {"gentle": {"edits": gentle_edits},
-    "rebuild": {"retire_ids": retired_ids, "additions": replacement_marks}},
-    {"across": across_patches, "along": along_patches}, "new-preview-dir",
-    reason=reason, observation_id=oid, plans=(plan,))
-```
-
 Use 1–4 alternatives, 1–8 chains, up to eight optional `TonalAreaPlan` objects
 and a fresh directory. Budget `(alternatives + 2) × width × height ×
 (output_scale × supersample)²` against `max_pixel_work` (default 100,000,000).
@@ -140,10 +129,99 @@ The helper returns preview images, receipts, chain relations and area changes
 without ranking or applying edits. A lighter patch could also mean white ink
 covered a mark. Check the actual action and visible boundary.
 
+For a side-by-side sheet, optionally pass `review_patches` as a list or tuple
+of 1–4 distinctly labeled `TonalPatch` pairs. Use subject pixels and unscaled
+canvas coordinates. Let the detail boxes include neighboring forms while the
+measured patches stay inside each plane.
+
+Open `report["comparison"]["image"]`. Read the reference, unchanged page
+and previews across the top, then each detail row. Numbers follow `edit_order`
+and `detail_order` in the same record. Check exact edges in the native PNGs.
+The sheet includes the reference, so handle it with the same privacy as the subject.
+
 Compare the previews at page size. Keep the original if neither option helps.
 For stroke mappings, apply the chosen exact batch with the preview cursor,
 state and action digest guards. For prepared edits, pass the original proposal
 to `apply_element_edits`. Reinspect the full page after applying.
+
+### Compare a broad pencil family
+
+This runnable swatch makes its own reference. Two wide strokes overpower
+a short accent. Try reducing opacity alone, then compare a second preview
+with narrower contact and lighter pressure. In real work choose the marks,
+pressure samples and boxes from the observed form. Inspect all four columns
+before deciding whether to apply an edit.
+
+```python
+# graphite-turn-comparison
+from pathlib import Path
+from tempfile import mkdtemp
+from img2drawing import DrawingIntent, DrawingSession, ReferenceAuthority, RenderProfile
+from img2drawing.authoring import StrokeEdit, apply_stroke_edits, inspect_tonal_proposals
+from img2drawing.inspection import TonalPatch
+
+out = Path(mkdtemp())
+profile = RenderProfile.canonical(96, 64)
+paths = {"turn": ((24, 9), (38, 21), (43, 32), (42, 41), (32, 54)),
+         "shade": ((40, 20), (44, 25), (46, 32), (45, 40), (41, 47))}
+
+def swatch(s, width, pressure, opacity):
+    oid = s.observe("Pale turn left of a short dark contact")
+    for name, points in paths.items():
+        s.draw(points, stroke_id=name, role="value", tool="continuous_pencil",
+               grade="4B", pressure=pressure, observation_id=oid,
+               tool_overrides={"width": width, "opacity": opacity})
+    s.draw(((63, 24), (66, 32), (64, 39)), stroke_id="contact", observation_id=oid,
+           pressure=(.6, .9, .6), tool="continuous_pencil", grade="4B",
+           tool_overrides={"width": 8, "opacity": .85})
+
+ref = DrawingSession.create(
+    canvas=(96, 64), output_dir=out / "ref", render_profile=profile,
+    intent=DrawingIntent(reference_mode="imaginative", drawing_mode="free_draw"),
+    reference_authority=ReferenceAuthority.imaginative(("A soft turn and a dark accent",)),
+)
+swatch(ref, 16, (.01, .17, .34, .15, .01), .008)
+ref.render_final(out / "ref.png")
+s = DrawingSession.create(subject=out / "ref.png", output_dir=out / "work",
+                          render_profile=profile)
+swatch(s, 22, (.1, .42, .76, .31, .09), .5)
+review = dict(reason="Lighten both marks and keep contact",
+              observation_id=s.observe("The turn is darker than the accent"))
+
+def family(pressure=None, **material):
+    edits = [StrokeEdit(name, s.current_stroke(name).points, pressure=pressure,
+                        material_overrides=material) for name in ("turn", "shade")]
+    return {"edits": edits}
+
+options = {"opacity": family(opacity=.008),
+           "release": family(pressure=(.01, .17, .34, .15, .01), width=16, opacity=.008)}
+patches = [TonalPatch(label, box, box) for label, box in (
+    ("paper", (18, 30, 24, 34)), ("turn", (41, 30, 44, 34)),
+    ("shade", (45, 30, 48, 34)), ("contact", (64, 30, 67, 34)))]
+detail = TonalPatch("overlap", (28, 18, 72, 48), (28, 18, 72, 48))
+report = inspect_tonal_proposals(s, options, {"across": patches}, out / "choices",
+                                 review_patches=(detail,), **review)
+print(report["comparison"]["image"], report["comparison"]["edit_order"])
+views = {"unchanged": report["baseline"]}
+views.update({name: item["chains"] for name, item in report["proposals"].items()})
+for name, chains in views.items():
+    print(name, [round(p["drawing"]["mean_darkness"], 3) for p in chains["across"]["patches"]])
+
+chosen = "release"  # Fixed for this swatch. Choose None to keep the current drawing.
+if chosen is not None:
+    preview = report["proposals"][chosen]["preview"]
+    apply_stroke_edits(s, **options[chosen], **review,
+                       expected_cursor=preview["base_cursor"],
+                       expected_state_hash=preview["base_state_hash"],
+                       expected_action_digest=preview["action_digest"])
+    checked = s.render_final(out / "after.png")
+    assert checked.pixel_sha256 == preview["pixel_sha256"]
+s.inspect(supersample=profile.supersample)
+```
+
+Here the opacity-only preview still competes with the accent. The second
+preview leaves a pale turn and preserves the dark contact. Check for an
+unwanted seam on the actual page even when the patch values look right.
 
 ## Strip inspection of repeated tonal bands
 

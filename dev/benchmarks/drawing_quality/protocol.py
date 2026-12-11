@@ -60,9 +60,12 @@ def _check(kind, record):
              and _digest(body) == expected, "invalid or changed " + kind)
 
 
-def seal_case(case_id, reference, *, prompt, primary, relations, crops, calibration=False):
+def seal_case(case_id, reference, *, prompt, primary, relations, crops, calibration=False,
+              normalized_portrait=False):
     """Freeze the private brief. Crop coordinates are registered canvas pixels."""
     _require(case_id in CASES and type(calibration) is bool, "unknown case or calibration")
+    _require(type(normalized_portrait) is bool and (not normalized_portrait or case_id == "A"),
+             "normalized portrait is available only for A")
     size, medium, actions, seconds = CASES[case_id]
     _require(_text(prompt) and _text(primary) and isinstance(relations, (list, tuple))
              and relations and all(map(_text, relations)) and len(set(relations)) == len(relations),
@@ -75,6 +78,8 @@ def seal_case(case_id, reference, *, prompt, primary, relations, crops, calibrat
     _require(len(set(map(tuple, crops))) == len(crops), "duplicate crop")
     profile = (RenderProfile.canonical(*size) if medium == "pencil" else
                RenderProfile.mixed_media(*size, supersample=2, screentones=False))
+    if normalized_portrait:
+        profile = RenderProfile.opacity_normalized(*size)
     with Image.open(reference) as im:
         registration = Registration.fit(im.size, size).to_dict()
     return _seal("case", case_id=case_id, prompt=prompt, primary=primary, relations=relations,

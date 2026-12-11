@@ -19,7 +19,7 @@ from ..core.contact_width import profile_from_stroke
 from .contact_profile import PencilContactProfile
 from .contract import PENCIL_CONTRACT
 from .hand import grain_seed, hand_seed, stroke_material
-from .paper import mean_stroke_pressure, paper_field, pixel_hash_tooth, value_noise
+from .paper import mean_stroke_pressure, paper_field_at, pixel_hash_tooth, value_noise
 
 _C = PENCIL_CONTRACT
 _BROAD_START = float(_C.value("broad_start"))
@@ -366,31 +366,40 @@ def _pressure_samples(stroke: Stroke, factor: float, hardness: float, spacing: f
     angles = np.arctan2(dy, dx)
     dtheta = np.concatenate([[0.0], _wrapped_angle_delta(angles)]) if len(angles) > 1 else np.zeros_like(angles)
     turn_n = np.clip(np.abs(dtheta) / 0.26, 0.0, 1.0)
+    # Vectorize the linear lifts in float64. Keep pressure and terminal powers
+    # scalar below so libm and the original per-sample rounding stay unchanged.
+    local_pressure = 2.0 * (np.clip(p, 0.0, 1.0) - mean_p)
+    express = dynamic_gate * (0.5 + 0.5 * pvar)
+    width_lift = 1.0 + express * (
+        0.17 * local_pressure + 0.11 * pos_dp - 0.06 * neg_dp + 0.09 * curv_n
+    )
+    thin_bonus = thin_flick * (0.05 * pos_dp + 0.05 * curv_n)
+    alpha_lift = 1.0 + express * (
+        0.08 * local_pressure + 0.17 * pos_dp - 0.03 * neg_dp + 0.16 * curv_n + 0.09 * turn_n
+    ) + thin_flick * (0.07 * pos_dp + 0.05 * turn_n)
+    width_scale = np.fmax(0.52, width_lift + thin_bonus)
+    alpha_scale = np.fmax(0.42, alpha_lift)
+    terminal = b > 1e-08 or flick > 1e-08 or thin_flick > 1e-08
+    width_pow = 1.35 + 0.55 * b + 0.85 * flick + 1.3 * thin_flick
+    alpha_pow = 1.9 + 0.8 * b + 1.2 * flick + 1.65 * thin_flick
+    floor = profile.material.min_width * (0.35 - 0.23 * flick - 0.22 * thin_flick)
+    floor = max(profile.material.min_width * 0.04, floor)
     out = []
     for i, (ss, xx, yy, pp) in enumerate(zip(sdist, x, y, p)):
         pp = _clamp01(pp)
         base_w = _contact_width(stroke.width, pp, hardness, profile)
         base_a = _contact_deposition(stroke.opacity, pp, hardness, profile)
-        local_pressure = 2.0 * (pp - mean_p)
-        express = dynamic_gate * (0.5 + 0.5 * pvar)
-        width_lift = 1.0 + express * (0.17 * local_pressure + 0.11 * pos_dp[i] - 0.06 * neg_dp[i] + 0.09 * curv_n[i])
-        thin_bonus = thin_flick * (0.05 * pos_dp[i] + 0.05 * curv_n[i])
-        alpha_lift = 1.0 + express * (0.08 * local_pressure + 0.17 * pos_dp[i] - 0.03 * neg_dp[i] + 0.16 * curv_n[i] + 0.09 * turn_n[i]) + thin_flick * (0.07 * pos_dp[i] + 0.05 * turn_n[i])
-        width = base_w * max(0.52, width_lift + thin_bonus)
-        alpha_base = _clamp01(base_a * max(0.42, alpha_lift))
-        entry = _smoothstep01(ss / span_in) if taper_in_eff > 1e-08 else 1.0
-        release = _smoothstep01((total - ss) / span_out) if taper_out_eff > 1e-08 else 1.0
-        if b > 1e-08 or flick > 1e-08 or thin_flick > 1e-08:
+        width = base_w * width_scale[i]
+        alpha_base = _clamp01(base_a * alpha_scale[i])
+        if terminal:
+            entry = _smoothstep01(ss / span_in) if taper_in_eff > 1e-08 else 1.0
+            release = _smoothstep01((total - ss) / span_out) if taper_out_eff > 1e-08 else 1.0
             terminal_shape = (1.0 - taper_in_eff * (1.0 - entry)) * (1.0 - taper_out_eff * (1.0 - release))
-            width_pow = 1.35 + 0.55 * b + 0.85 * flick + 1.3 * thin_flick
-            alpha_pow = 1.9 + 0.8 * b + 1.2 * flick + 1.65 * thin_flick
             width_mul = terminal_shape ** width_pow
             alpha_mul = terminal_shape ** alpha_pow
-            floor = profile.material.min_width * (0.35 - 0.23 * flick - 0.22 * thin_flick)
-            floor = max(profile.material.min_width * 0.04, floor)
-            tip_window = 1.0 - min(1.0, max(0.0, (total - ss) / max(1e-06, span_out)))
-            tip_shape = _smoothstep01(tip_window)
             if thin_flick > 1e-08:
+                tip_window = 1.0 - min(1.0, max(0.0, (total - ss) / max(1e-06, span_out)))
+                tip_shape = _smoothstep01(tip_window)
                 width_mul *= 1.0 - 0.18 * thin_flick * tip_shape
                 alpha_mul *= 1.0 - 0.1 * thin_flick * tip_shape
             width = max(floor, width * width_mul)
@@ -405,16 +414,18 @@ def _pressure_samples(stroke: Stroke, factor: float, hardness: float, spacing: f
 # Masks
 # ---------------------------------------------------------------------------
 
-def _contact_shoulder_mask(stroke: Stroke, factor: float, hardness: float, bounds: tuple[int, int, int, int], profile: PencilContactProfile) -> Image.Image:
+def _contact_shoulder_mask(
+    stroke: Stroke, factor: float, hardness: float, bounds: tuple[int, int, int, int],
+    profile: PencilContactProfile, samples: list,
+) -> Image.Image:
     """Thin: pressure-sampled line mask with soft halo. Broad: radial low-flow contact envelope."""
     x0, y0, x1, y1 = bounds
-    samples = _pressure_samples(stroke, factor, hardness, profile.trajectory_spacing, profile)
-    mask = Image.new("L", (x1 - x0, y1 - y0), 0)
     if len(samples) < 2:
-        return mask
+        return Image.new("L", (x1 - x0, y1 - y0), 0)
     mean_w_logical = float(np.mean([q[2] for q in samples])) / float(factor)
     b = _broadness(mean_w_logical)
     if b <= 1e-08:
+        mask = Image.new("L", (x1 - x0, y1 - y0), 0)
         segments = []
         for prev, cur in zip(samples, samples[1:]):
             width = max(1, int(round((prev[2] + cur[2]) * 0.5)))
@@ -438,12 +449,16 @@ def _contact_shoulder_mask(stroke: Stroke, factor: float, hardness: float, bound
     if chosen[-1] is not samples[-1]:
         chosen = chosen + [samples[-1]]
     radial_exp = 0.4 + 0.5 * _clamp01(hardness)
-    yy, xx = np.indices((hh, ww), dtype=np.float64)
-    lx = (xx + float(x0)) / float(factor)
-    ly = (yy + float(y0)) / float(factor)
-    tooth = pixel_hash_tooth(lx, ly, 7).astype(np.float32)
+    # The dry-contact field is fixed for the entire stroke. Broadcast the
+    # two axes and reuse each pixel's value across overlapping radial dabs.
+    lx = (np.arange(ww, dtype=np.float64) + float(x0)) / float(factor)
+    ly = (np.arange(hh, dtype=np.float64) + float(y0)) / float(factor)
     policy = stroke_material_policy(stroke)
     broad_grain = np.float32(_policy_broad_grain(policy, b))
+    dry_field = np.float32(1.0) - broad_grain + broad_grain * pixel_hash_tooth(lx, ly[:, None], 7)
+    seed = hand_seed(stroke)
+    local_variability = _local_deposition_field(chosen, seed, b, variation_scale=_policy_variation_scale(policy))
+    authored = np.asarray([q[3] / 255.0 for q in chosen], dtype=np.float32)
     if profile.opacity_normalized:
         radial_integral = math.sqrt(math.pi) * math.gamma(radial_exp + 1) / math.gamma(radial_exp + 1.5)
         sample_xy = np.asarray([(q[0], q[1]) for q in chosen], dtype=np.float64)
@@ -454,51 +469,54 @@ def _contact_shoulder_mask(stroke: Stroke, factor: float, hardness: float, bound
     else:
         flow_base = np.float32(0.041 + 0.05 * b)
         flow_policy = np.float32(_policy_flow_multiplier(policy, b))
-    seed = hand_seed(stroke)
-    local_variability = _local_deposition_field(chosen, seed, b, variation_scale=_policy_variation_scale(policy))
-    if not profile.opacity_normalized:
-        authored_contrast = _authored_contrast_field(chosen, b)
-    for idx, (cx, cy, diameter, alpha, pressure) in enumerate(chosen):
+        pressure = np.asarray([q[4] for q in chosen], dtype=np.float32)
+        local_flow = (
+            flow_base * np.float32(_BROAD_FLOW_GAIN) * flow_policy
+            * (np.float32(0.62) + np.float32(0.48) * authored)
+            * (np.float32(0.86) + np.float32(0.24) * pressure)
+            * local_variability * _authored_contrast_field(chosen, b)
+        )
+    power = np.float32(radial_exp)
+    for idx, (cx, cy, diameter, alpha, _) in enumerate(chosen):
         if alpha <= (0 if profile.opacity_normalized else 1):
             continue
         r = max(0.5, float(diameter) * 0.5 * float(_BROAD_DIAMETER_SCALE))
         lx0 = float(cx) - x0
         ly0 = float(cy) - y0
-        xa = max(0, int(np.floor(lx0 - r)) - 1)
-        xb = min(ww, int(np.ceil(lx0 + r)) + 2)
-        ya = max(0, int(np.floor(ly0 - r)) - 1)
-        yb = min(hh, int(np.ceil(ly0 + r)) + 2)
+        xa = max(0, math.floor(lx0 - r) - 1)
+        xb = min(ww, math.ceil(lx0 + r) + 2)
+        ya = max(0, math.floor(ly0 - r) - 1)
+        yb = min(hh, math.ceil(ly0 + r) + 2)
         if xa >= xb or ya >= yb:
             continue
         ys = np.arange(ya, yb, dtype=np.float32)[:, None]
         xs = np.arange(xa, xb, dtype=np.float32)[None, :]
         dist = np.sqrt((xs - lx0) ** 2 + (ys - ly0) ** 2) / np.float32(r)
-        contact = np.clip(1.0 - dist * dist, 0.0, 1.0) ** np.float32(radial_exp)
-        authored = np.float32(alpha / 255.0)
-        if not profile.opacity_normalized:
-            p = np.float32(_clamp01(pressure))
-            local_flow = flow_base * np.float32(_BROAD_FLOW_GAIN) * flow_policy * (np.float32(0.62) + np.float32(0.48) * authored) * (np.float32(0.86) + np.float32(0.24) * p) * local_variability[idx] * authored_contrast[idx]
-        t = tooth[ya:yb, xa:xb]
-        dry = np.float32(1.0) - broad_grain + broad_grain * t
+        # The squared distance is nonnegative, so contact is already bounded above by one.
+        contact = np.maximum(1.0 - dist * dist, 0.0) ** power
+        dry = dry_field[ya:yb, xa:xb]
         if profile.opacity_normalized:
             # Normalize each optical-depth contribution by its traveled distance
             # and the radial kernel's straight-pass integral. Repeated actual
             # passes can still accumulate; sampling density is not extra pressure.
-            depth = -math.log1p(-min(float(authored), .999)) * lengths[idx] / max(r * radial_integral, 1e-6)
+            depth = -math.log1p(-min(float(authored[idx]), .999)) * lengths[idx] / max(r * radial_integral, 1e-6)
             dab = -np.expm1(-contact * np.float32(depth) * dry * local_variability[idx])
         else:
-            dab = np.clip(contact * local_flow * dry, 0.0, 0.15)
+            # All three contact factors are nonnegative.
+            dab = np.minimum(contact * local_flow[idx] * dry, 0.15)
         trans[ya:yb, xa:xb] *= np.float32(1.0) - dab
     ink = np.clip(np.float32(1.0) - trans, 0.0, 1.0)
     ink = np.minimum(ink, np.float32(0.92))
     return Image.fromarray(np.clip(ink * 255.0, 0, 255).astype(np.uint8), mode="L")
 
 
-def _thin_continuity_floor_mask(stroke: Stroke, factor: float, hardness: float, bounds: tuple[int, int, int, int], profile: PencilContactProfile) -> Image.Image:
+def _thin_continuity_floor_mask(
+    stroke: Stroke, factor: float, bounds: tuple[int, int, int, int],
+    profile: PencilContactProfile, samples: list,
+) -> Image.Image:
     """Continuity floor keyed on the pressure-sampled mean width (thin and flick regimes)."""
     x0, y0, x1, y1 = bounds
     mask = Image.new("L", (x1 - x0, y1 - y0), 0)
-    samples = _pressure_samples(stroke, factor, hardness, profile.trajectory_spacing, profile)
     if len(samples) < 2:
         return mask
     pts = [(s[0] - x0, s[1] - y0) for s in samples]
@@ -556,7 +574,10 @@ def _thin_continuity_floor_mask(stroke: Stroke, factor: float, hardness: float, 
     return mask
 
 
-def _authored_core_floor_mask(stroke: Stroke, factor: float, hardness: float, bounds: tuple[int, int, int, int], profile: PencilContactProfile, broadness: float) -> Image.Image:
+def _authored_core_floor_mask(
+    stroke: Stroke, factor: float, bounds: tuple[int, int, int, int],
+    profile: PencilContactProfile, samples: list, broadness: float,
+) -> Image.Image:
     """Authored-value core with subtle page-fixed texture (policy core floor model v2).
 
     The dry radial shoulder must not erase an explicitly dark authored stroke merely
@@ -564,7 +585,6 @@ def _authored_core_floor_mask(stroke: Stroke, factor: float, hardness: float, bo
     widens, so width changes material character without re-authoring value.
     """
     x0, y0, x1, y1 = bounds
-    samples = _pressure_samples(stroke, factor, hardness, profile.trajectory_spacing, profile)
     if len(samples) < 2:
         return Image.new("L", (x1 - x0, y1 - y0), 0)
 
@@ -606,16 +626,10 @@ def _authored_core_floor_mask(stroke: Stroke, factor: float, hardness: float, bo
     return mask
 
 
-def _continuity_floor_mask(stroke: Stroke, factor: float, hardness: float, bounds: tuple[int, int, int, int], profile: PencilContactProfile) -> Image.Image:
-    """Dispatch on the stroke's mean contact width: thin floor, or authored broad core."""
-
-    broadness = _broadness(_mean_contact_width(stroke, hardness, profile))
-    if broadness <= 1e-08:
-        return _thin_continuity_floor_mask(stroke, factor, hardness, bounds, profile)
-    return _authored_core_floor_mask(stroke, factor, hardness, bounds, profile, broadness)
-
-
-def _broad_core_mask(stroke: Stroke, factor: float, hardness: float, bounds: tuple[int, int, int, int], profile) -> Image.Image:
+def _broad_core_mask(
+    stroke: Stroke, factor: float, bounds: tuple[int, int, int, int],
+    profile: PencilContactProfile, samples: list, nominal_broadness: float,
+) -> Image.Image:
     """Authored-value broad core with physical round terminals.
 
     The line body keeps the authored-value core; only the two physical contact terminals
@@ -623,7 +637,6 @@ def _broad_core_mask(stroke: Stroke, factor: float, hardness: float, bounds: tup
     transitional broad stroke does not end in a digitally chopped square cut.
     """
     x0, y0, x1, y1 = bounds
-    samples = _pressure_samples(stroke, factor, hardness, profile.trajectory_spacing, profile)
     mask = Image.new("L", (x1 - x0, y1 - y0), 0)
     if len(samples) < 2:
         return mask
@@ -631,7 +644,7 @@ def _broad_core_mask(stroke: Stroke, factor: float, hardness: float, bounds: tup
     mean_width = float(np.mean([sample[2] for sample in samples])) / float(factor)
     broadness = _broadness(mean_width)
     if broadness <= 1e-08:
-        return _continuity_floor_mask(stroke, factor, hardness, bounds, profile)
+        return _authored_core_floor_mask(stroke, factor, bounds, profile, samples, nominal_broadness)
 
     points = [(sample[0] - x0, sample[1] - y0) for sample in samples]
     policy = stroke_material_policy(stroke)
@@ -674,6 +687,16 @@ def _broad_core_mask(stroke: Stroke, factor: float, hardness: float, bounds: tup
 # Texture modulation
 # ---------------------------------------------------------------------------
 
+def _active_coordinates(active: np.ndarray, global_origin: tuple[int, int], factor: float):
+    """Visit only deposited pixels, in the same C order as modulation[active].
+
+    Noise depends on page coordinates alone. Keeping the original masked
+    reduction order also preserves the exact normalization of each stroke.
+    """
+    yy, xx = np.nonzero(active)
+    return (xx + float(global_origin[0])) / factor, (yy + float(global_origin[1])) / factor
+
+
 def _thin_texture_gain(width_logical: float, reference: float, floor: float) -> float:
     if reference <= 1e-09:
         return 1.0
@@ -691,11 +714,7 @@ def _grain_modulate(mask: Image.Image, *, stroke: Stroke, grain: float, hardness
     active = arr > 0.5
     if not np.any(active):
         return mask
-    hh, ww = arr.shape
-    oy, ox = (int(global_origin[1]), int(global_origin[0]))
-    yy, xx = np.indices((hh, ww), dtype=np.float64)
-    lx = (xx + float(ox)) / float(factor)
-    ly = (yy + float(oy)) / float(factor)
+    lx, ly = _active_coordinates(active, global_origin, factor)
     gp = profile.grain
     coarse = value_noise(lx, ly, gp.coarse_cell, seed ^ 2769414579)
     fine = value_noise(lx, ly, gp.fine_cell, seed ^ 1675113877)
@@ -716,11 +735,12 @@ def _grain_modulate(mask: Image.Image, *, stroke: Stroke, grain: float, hardness
     thin_gain = _thin_texture_gain(width, gp.thin_width_reference, gp.thin_texture_floor)
     strength = np.float32(gp.strength * g * thin_gain * (1.0 + 0.38 * b) * (1.0 + 0.22 * variability))
     mod = np.float32(1.0) + strength * (field - np.float32(0.5)) * np.float32(2.0)
-    mean_mod = float(np.mean(mod[active]))
+    mean_mod = float(np.mean(mod))
     if mean_mod > 1e-06:
         mod = mod / np.float32(mean_mod)
     mod = np.clip(mod, np.float32(gp.min_modulation), np.float32(gp.max_modulation))
-    out = np.clip(arr * mod, 0.0, 255.0).astype(np.uint8)
+    out = np.zeros(arr.shape, dtype=np.uint8)
+    out[active] = np.clip(arr[active] * mod, 0.0, 255.0).astype(np.uint8)
     return Image.fromarray(out, mode="L")
 
 
@@ -734,7 +754,8 @@ def _paper_modulate(mask: Image.Image, *, stroke: Stroke, tooth: float, paper_sc
     if not np.any(active):
         return mask
     pressure = mean_stroke_pressure(stroke)
-    field = paper_field(arr.shape, factor=factor, global_origin=global_origin, paper_scale=paper_scale, paper_seed=paper_seed)
+    lx, ly = _active_coordinates(active, global_origin, factor)
+    field = paper_field_at(lx, ly, paper_scale=paper_scale, paper_seed=paper_seed)
     pp = profile.paper
     width = _mean_contact_width(stroke, hardness, profile)
     thin_gain = _thin_texture_gain(width, pp.thin_width_reference, pp.thin_texture_floor)
@@ -751,11 +772,12 @@ def _paper_modulate(mask: Image.Image, *, stroke: Stroke, tooth: float, paper_sc
     valley_weight = np.float32(1.0) - smooth
     valley_depth = np.float32(pp.valley_depth * t * thin_gain * (1.0 - 0.45 * pressure))
     mod *= np.float32(1.0) - valley_weight * valley_depth
-    mean_mod = float(np.mean(mod[active]))
+    mean_mod = float(np.mean(mod))
     if mean_mod > 1e-06:
         mod = mod / np.float32(mean_mod)
     mod = np.clip(mod, np.float32(pp.min_modulation), np.float32(pp.max_modulation))
-    out = np.clip(arr * mod, 0.0, 255.0).astype(np.uint8)
+    out = np.zeros(arr.shape, dtype=np.uint8)
+    out[active] = np.clip(arr[active] * mod, 0.0, 255.0).astype(np.uint8)
     return Image.fromarray(out, mode="L")
 
 
@@ -769,12 +791,9 @@ def _broad_graphite_modulate(mask: Image.Image, *, stroke: Stroke, broadness: fl
     if not np.any(active):
         return mask
 
-    height, width = arr.shape
-    yy, xx = np.indices((height, width), dtype=np.float64)
-    lx = (xx + float(global_origin[0])) / float(factor)
-    ly = (yy + float(global_origin[1])) / float(factor)
-    paper = paper_field(arr.shape, factor=factor, global_origin=global_origin, paper_scale=paper_scale, paper_seed=paper_seed).astype(np.float32)
-    micro = pixel_hash_tooth(lx, ly, paper_seed ^ 0x5F356495).astype(np.float32)
+    lx, ly = _active_coordinates(active, global_origin, factor)
+    paper = paper_field_at(lx, ly, paper_scale=paper_scale, paper_seed=paper_seed)
+    micro = pixel_hash_tooth(lx, ly, paper_seed ^ 0x5F356495)
     field = np.float32(0.70) * paper + np.float32(0.30) * micro
 
     policy = stroke_material_policy(stroke)
@@ -785,11 +804,11 @@ def _broad_graphite_modulate(mask: Image.Image, *, stroke: Stroke, broadness: fl
     modulation *= np.float32(1.0) - np.float32(_BROAD_TEXTURE_VALLEY_DEPTH * broadness) * valley
 
     # Keep authored mean density stable while allowing local tooth/grain variation.
-    mean = float(np.mean(modulation[active]))
+    mean = float(np.mean(modulation))
     if mean > 1e-06:
         modulation = modulation / np.float32(mean)
     modulation = np.clip(modulation, np.float32(0.74), np.float32(1.26))
-    arr[active] *= modulation[active]
+    arr[active] *= modulation
     return Image.fromarray(np.clip(arr, 0.0, 255.0).astype(np.uint8), mode="L")
 
 
@@ -808,29 +827,6 @@ def _pigment(graphite, policy: dict, broadness: float) -> tuple[int, int, int]:
     return tuple(max(0, min(255, int(round(float(c) * (1.0 - darken))))) for c in graphite)
 
 
-def _thin_patch(stroke: Stroke, *, factor: float, hi_size, tooth: float, paper_scale: float, paper_seed: int, graphite, profile: PencilContactProfile):
-    if len(stroke.points) < 2:
-        return ((0, 0, 0, 0), Image.new("RGBA", (1, 1), (0, 0, 0, 0)))
-    grain, hardness = stroke_material(stroke)
-    bounds = _contact_bounds(stroke, factor, hardness, hi_size, profile)
-    origin = (bounds[0], bounds[1])
-    mask = _contact_shoulder_mask(stroke, factor, hardness, bounds, profile)
-    continuity = _continuity_floor_mask(stroke, factor, hardness, bounds, profile)
-    broadness = _broadness(_mean_contact_width(stroke, hardness, profile))
-    if broadness < 0.35:
-        mask = _grain_modulate(mask, stroke=stroke, grain=grain, hardness=hardness, factor=factor, global_origin=origin, seed=grain_seed(stroke), profile=profile)
-        mask = _paper_modulate(mask, stroke=stroke, tooth=tooth, paper_scale=paper_scale, paper_seed=paper_seed, factor=factor, global_origin=origin, hardness=hardness, profile=profile)
-    elif broadness < 0.7:
-        soft_grain = max(0.0, float(grain) * (0.7 - broadness) / 0.35)
-        if soft_grain > 1e-06:
-            mask = _grain_modulate(mask, stroke=stroke, grain=soft_grain, hardness=hardness, factor=factor, global_origin=origin, seed=grain_seed(stroke), profile=profile)
-    mask = ImageChops.lighter(mask, continuity)
-    layer = _graphite_layer(mask.size, mask, _pigment(graphite, stroke_material_policy(stroke), broadness))
-    mask.close()
-    continuity.close()
-    return (bounds, layer)
-
-
 def build_patch(stroke: Stroke, *, factor: float, hi_size: tuple[int, int], tooth: float, paper_scale: float, paper_seed: int, graphite: tuple[int, int, int], profile: PencilContactProfile):
     """Return ``(bounds, rgba_layer)`` for one grade- and hand-prepared stroke."""
 
@@ -841,13 +837,19 @@ def build_patch(stroke: Stroke, *, factor: float, hi_size: tuple[int, int], toot
         return ((0, 0, 0, 0), Image.new("RGBA", (1, 1), (0, 0, 0, 0)))
     grain, hardness = stroke_material(stroke)
     broadness = _broadness(_mean_contact_width(stroke, hardness, profile))
-    if broadness <= 1e-08:
-        return _thin_patch(stroke, factor=factor, hi_size=hi_size, tooth=tooth, paper_scale=paper_scale, paper_seed=paper_seed, graphite=graphite, profile=profile)
+    if broadness <= 1e-08 and len(stroke.points) < 2:
+        return ((0, 0, 0, 0), Image.new("RGBA", (1, 1), (0, 0, 0, 0)))
 
     bounds = _contact_bounds(stroke, factor, hardness, hi_size, profile)
     origin = (bounds[0], bounds[1])
-    shoulder = _contact_shoulder_mask(stroke, factor, hardness, bounds, profile)
-    core = _broad_core_mask(stroke, factor, hardness, bounds, profile)
+    # Shoulder and core share the exact same trajectory, including any width
+    # controls. Keep nominal and sampled widths distinct for tapered marks.
+    samples = _pressure_samples(stroke, factor, hardness, profile.trajectory_spacing, profile)
+    shoulder = _contact_shoulder_mask(stroke, factor, hardness, bounds, profile, samples)
+    if broadness <= 1e-08:
+        core = _thin_continuity_floor_mask(stroke, factor, bounds, profile, samples)
+    else:
+        core = _broad_core_mask(stroke, factor, bounds, profile, samples, broadness)
 
     # Transitional broad widths keep the thin-regime shoulder texture, fading out by 0.7.
     if broadness < 0.35:

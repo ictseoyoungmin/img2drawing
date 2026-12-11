@@ -1,6 +1,6 @@
 # img2drawing roadmap
 
-Updated: 2026-12-11
+Updated: 2026-12-12
 Workflow: Bottleneck · one highest-impact open problem at a time
 
 The [v1.7.0 drawing quality plan](V17_DRAWING_QUALITY_PLAN.md) and the
@@ -8,7 +8,7 @@ The [v1.7.0 drawing quality plan](V17_DRAWING_QUALITY_PLAN.md) and the
 [matched study](../../benchmarks/drawing_quality/STUDY_1_7_0_DEV0.md).
 Hold promotion. Prioritize relaxed lid coverage, broad pencil value control,
 soft fold edges and foot contact. Check corrections on exposed cases, then
-reserve new subjects and freeze a new candidate before any confirmatory run.
+evaluate the frozen builds on [four new subjects](../../benchmarks/drawing_quality/ROUND_2.md).
 See [STATUS.md](STATUS.md) for progress.
 
 The [v1.6.0 drawing review](V16_DRAWING_REVIEW.md) release is published.

@@ -164,3 +164,18 @@ def test_replay_audits_are_bound_to_both_frozen_drawings(pair, tmp_path, monkeyp
     audits[1]["cursors"][0] = 1
     with pytest.raises(ValueError, match="changed audit"):
         check_audits(receipt, audits)
+
+
+def test_normalized_portrait_requires_explicit_case_and_changes_binding(tmp_path):
+    ref = tmp_path / "reference.png"
+    Image.new("RGB", (60, 60), "white").save(ref)
+    args = dict(prompt="portrait", primary="gaze", relations=["lid", "cheek"],
+                crops=[(1, 1, 20, 12), (2, 9, 22, 32)])
+    legacy = qa.seal_case("A", ref, **args)
+    normalized = qa.seal_case("A", ref, normalized_portrait=True, **args)
+    assert legacy == qa.seal_case("A", ref, normalized_portrait=False, **args)
+    assert normalized["profile"] == qa.RenderProfile.opacity_normalized(768, 960).digest()
+    assert legacy["digest"] != normalized["digest"]
+    for case, flag in (("A", 1), ("B", True), ("C", True), ("D", True)):
+        with pytest.raises(ValueError, match="normalized portrait"):
+            qa.seal_case(case, ref, normalized_portrait=flag, **args)

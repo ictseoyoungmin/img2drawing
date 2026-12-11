@@ -251,6 +251,21 @@ def test_guided_reserve_example(tmp_path, monkeypatch):
     scope = {}
     exec(compile(example, str(guide), "exec"), scope)
     proposals = scope["report"]["proposals"]
-    def darkness(label):
-        return proposals[label]["chains"]["turn"]["patches"][1]["drawing"]["mean_darkness"]
-    assert darkness("soften") > darkness("shorten")
+    comparison = scope["report"]["comparison"]
+    assert comparison["preview_only"] and comparison["detail_order"] == ["support"]
+    assert comparison["edit_order"] == ["soften", "shorten", "both"]
+    with Image.open(comparison["image"]) as sheet:
+        sheet.verify()
+
+    def darkness(name, label):
+        patches = proposals[name]["chains"]["turn"]["patches"]
+        patch, = (p for p in patches if p["label"] == label)
+        return patch["drawing"]["mean_darkness"]
+
+    # The two ink edits both recover the light. Only one also reaches the foot.
+    assert darkness("soften", "light") > .99
+    assert darkness("shorten", "light") < .01
+    assert darkness("both", "light") < .01
+    assert darkness("shorten", "contact") < .01
+    assert darkness("both", "contact") > .99
+    assert scope["s"].drawing_state_hash() == proposals["both"]["preview"]["prospective_state_hash"]

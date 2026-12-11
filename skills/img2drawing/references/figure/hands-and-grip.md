@@ -70,12 +70,22 @@ Preserve:
 - foreground/background ownership at each handoff;
 - wrist orientation required by the visible contact.
 
-Trace the visible opening between the bent finger and the inside of a handle.
-At each crossing, decide which edge continues and which stops. If the opening
-closes only at page size, shorten or lighten the offending return. If it is
-already on the wrong side in the crop, [check the gap](../observation/measuring-boundaries.md#when-a-narrow-gap-changes-sides)
-and move the responsible segment. Reject a tidier opening that puts the
-finger behind the surface it should cover or separates an observed contact.
+Trace the opening inside a handle to the point where the finger bears on
+it. Which edge continues through the crossing? Compare the width at the
+last visible bend with the width near the tip. Where the nail shows, check
+how much pad extends beyond its rim. Follow the pad to any flattening at
+contact. Keep the observed compression and foreshortening.
+
+If the opening closes only on reduction, try shortening the receding edge.
+If the pad looks pinched, check whether a long nail line or finger divider
+cuts across its turn. Trim that mark if the silhouette is sound. If the
+outline itself narrows too early, redraw the turn from the last bend to
+the observed contact before restoring nail detail.
+
+If the opening is already on the wrong side in the crop,
+[check the gap](../observation/measuring-boundaries.md#when-a-narrow-gap-changes-sides)
+and move the responsible segment. Reject clearer separation that thins the
+pad, detaches it from the handle or reverses the overlap at page size.
 
 When the exact contact is hidden, distinguish the existence of the grip from its invisible local
 shape. You may infer that the hand must continue around, behind, or against the object when the
