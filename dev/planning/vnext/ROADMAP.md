@@ -3,7 +3,7 @@
 Updated: 2026-12-11
 Workflow: Bottleneck · one highest-impact open problem at a time
 
-The [v1.6.0 drawing review](V16_DRAWING_REVIEW.md) release is selected for publication.
+The [v1.6.0 drawing review](V16_DRAWING_REVIEW.md) release is published.
 It covers local inspection, large edits, expressive curves, explicit ink shapes and
 geometry review. Existing renderer identities, profiles and pixel evidence are preserved.
 
