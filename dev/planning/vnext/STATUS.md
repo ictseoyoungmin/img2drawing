@@ -6,7 +6,7 @@ Updated: 2026-12-12
 PUBLISHED STABLE:   v1.6.0 · actual tag and four uploaded assets observed
 PUBLISHED TAG:      v1.6.0 · 5879292689b93ca51757e37227a2d1ccc38cb718
 PREVIOUS TAG:       v1.5.1 · 566a3ca404b453920852d1e3919faaa8476e04fb
-CURRENT SOURCE:     1.7.0.dev1
+CURRENT SOURCE:     1.7.0.dev2
 CURRENT RENDERER:   img2drawing-pencil/11 default · normalized graphite v1/v2/v3 and opt-in mixed-media v1/v2/v3
 RENDERER POLICY:    one engine · immutable per-session material contracts · no automatic migration or v12
 CURRENT WORK:       v1.7.0 · quality promotion on hold after paired evaluation
@@ -17,7 +17,7 @@ S04 CLASSIFICATION: CLOSED / NO RENDERER CHANGE · historical v11 campaign
 R1 REFACTOR:        CLOSED · one session/render/timelapse architecture; v11 golden preserved
 S05 REPLAY BOUNDARY: CLOSED by R1 · historical v9/v10 exact authority: img2drawing==1.0.3
 GRAPH CLEANUP:      Slice A–E CLOSED; conditional mixed-media leaves are governed by the same graph checks
-PACKAGE VERSION:    1.7.0.dev1
+PACKAGE VERSION:    1.7.0.dev2
 HISTORICAL REPLAY:  existing release tags/freezes remain immutable pixel authority
 MAIN RELEASE CI:    v1.6.0 · PASS · 48789654362
 PUBLISH WORKFLOW:   .github/workflows/publish-release.yml
@@ -53,8 +53,10 @@ was used on both sides of the new portrait. The reference and profile
 changed between rounds, so the scores do not quantify a version delta.
 The quality release remains on hold.
 
+The [third study](../../benchmarks/drawing_quality/ROUND_3.md) tests explicit local alternatives with new subjects.
+
 The opt-in comparison accepts prepared receipts. Signed separation stays in the
-development harness. The [development target](../../release/development/v1.7.0.dev1.json)
+development harness. The [development target](../../release/development/v1.7.0.dev2.json)
 does not authorize publication. v1.6.0 remains the stable release.
 
 ## Published v1.6.0 release

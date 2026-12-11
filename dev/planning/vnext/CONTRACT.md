@@ -2,7 +2,7 @@
 
 Status: **CURRENT MAIN INVARIANTS**
 
-The [1.7.0.dev1 snapshot](../../release/development/CONTRACT_FREEZE_V1_7_0_DEV1.json)
+The [1.7.0.dev2 snapshot](../../release/development/CONTRACT_FREEZE_V1_7_0_DEV2.json)
 retains the published rendering contracts. A prepared element proposal is detached
 evidence. Comparison cannot commit it or close a correction.
 

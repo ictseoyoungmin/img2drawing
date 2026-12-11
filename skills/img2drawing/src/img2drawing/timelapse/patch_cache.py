@@ -313,4 +313,45 @@ class InkPatchCache:
         self._closed=True
 
 
+class _MixedPatchCache:
+    """Retain exact deposits only during one canonical mixed export.
+
+    Each frame scans the drawing in order. Keep the recurring prefix when
+    full, since an LRU can evict every deposit just before its next use.
+    Keys retain fixed-size digests and render settings, never whole strokes.
+    """
+
+    MAX_BYTES = 32 * 1024 * 1024
+    MAX_ENTRIES = 2048
+
+    def __init__(self):
+        self._entries = {}
+        self._bytes = 0
+
+    def get_or_build(self, key, build):
+        entry = self._entries.get(key)
+        if entry is not None:
+            bounds, size, rgb, data = entry
+            patch = Image.new("RGBA", size, rgb)
+            with Image.frombytes("L", size, data) as alpha:
+                patch.putalpha(alpha)
+            return bounds, patch
+
+        bounds, patch = build()
+        # Both kernels use one pigment per patch, including transparent
+        # pixels. Skip any future multicolor deposits instead of flattening.
+        if (len(self._entries) < self.MAX_ENTRIES
+                and self._bytes + patch.width * patch.height <= self.MAX_BYTES
+                and all(lo == hi for lo, hi in patch.getextrema()[:3])):
+            with patch.getchannel("A") as alpha:
+                data = alpha.tobytes()
+            self._entries[key] = bounds, patch.size, patch.getpixel((0, 0))[:3], data
+            self._bytes += len(data)
+        return bounds, patch
+
+    def clear(self):
+        self._entries.clear()
+        self._bytes = 0
+
+
 __all__ = ["CACHE_SCHEMA", "PatchCache", "InkPatchCache"]

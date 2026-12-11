@@ -75,3 +75,54 @@ def test_failure_writing_sheet_never_publishes_previews(scene, tmp_path, monkeyp
     with pytest.raises(OSError, match="sheet write failed"):
         inspect(s, oid, out, {"shift": move(s, oid)}, review_patches=[detail()])
     assert not list(out.parent.iterdir()) and snapshot(s) == before
+
+
+def test_review_only_skips_paper_and_reports_outside_the_union(scene, tmp_path, monkeypatch):
+    from img2drawing.authoring import inspect_tonal_proposals, tonal_preview
+
+    s, oid = scene
+    recorded = []
+    old = s.render_at
+
+    def track(n, path):
+        recorded.append(n)
+        return old(n, path)
+
+    monkeypatch.setattr(s, "render_at", track)
+    monkeypatch.setattr(tonal_preview, "gray", lambda *_: pytest.fail("unneeded measurement"))
+    before = snapshot(s)
+    # Two overlapping boxes cover just the old left edge. The new edge is outside.
+    patches = [TonalPatch(str(x), (2, 2, 14, 47), (x, 0, x+15, 64)) for x in (11, 23)]
+    opts = dict(observation_id=oid, reason="review both edges")
+    with pytest.raises(ValueError, match="requires review_patches"):
+        inspect_tonal_proposals(s, {"shift": move(s, oid)}, None, tmp_path/"bad", **opts)
+    r = inspect_tonal_proposals(s, {"shift": move(s, oid)}, None, tmp_path/"visual",
+                                review_patches=patches, **opts)
+    assert recorded == [s.history_cursor] and snapshot(s) == before
+    assert not r["baseline"] and r["proposals"]["shift"]["chains"] == {}
+    changes = r["proposals"]["shift"]["changes"]
+    assert changes["output_scale"] == 1
+    assert changes["total"]["pixels"] > changes["outside_details"]["pixels"] > 0
+    assert changes["outside_details"]["bounds"][0] >= 38
+    assert changes["total"]["bounds"][0] < 38
+
+
+def test_visible_difference_in_output_coordinates(tmp_path):
+    from img2drawing.authoring.tonal_preview import _boxes, _changes
+
+    base, edit = tmp_path/"base.png", tmp_path/"edit.png"
+    im = Image.new("RGBA", (12, 8), (255, 255, 255, 255))
+    im.save(base)
+    im.putpixel((10, 5), (0, 0, 0, 0))  # White when composited.
+    im.putpixel((2, 2), (0, 0, 0, 255))
+    im.putpixel((5, 3), (0, 0, 0, 255))
+    im.putpixel((6, 3), (255, 254, 255, 255))
+    im.save(edit)
+    patch = TonalPatch("both", (1, 1, 5, 4), (1, 1, 3, 2))
+    boxes = _boxes([patch], (8, 12), (4, 6), 2)
+    assert _changes(base, edit, boxes, 2) == {
+        "output_scale": 2,
+        "total": {"pixels": 3, "bounds": [2, 2, 7, 4]},
+        "outside_details": {"pixels": 1, "bounds": [6, 3, 7, 4]},
+    }
+    assert _changes(edit, edit, boxes, 2)["total"] == {"pixels": 0, "bounds": None}

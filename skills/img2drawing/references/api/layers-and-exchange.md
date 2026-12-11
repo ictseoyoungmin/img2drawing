@@ -175,6 +175,15 @@ assert s.render_final(out / "checked.png").pixel_sha256 == preview["pixel_sha256
 s.inspect(supersample=profile.supersample)
 ```
 
+Use `chains=None` with `review_patches` for a visual comparison. This skips
+numeric patch chains and, without area plans, the blank-paper render. The
+existing conservative work limit still applies. When a sheet is requested,
+each proposal also reports `changes` with the output scale, `total` and
+`outside_details`. Each gives a changed pixel count and half-open bounds in
+output pixels, or null bounds for no change. This compares visible RGB on
+white and excludes the union of the selected canvas boxes from the outside
+count. Check the affected area by eye. Counts do not measure improvement.
+
 For an optional comparison sheet, pass a list or tuple of 1–4 distinctly
 labeled `TonalPatch` objects as `review_patches`. The `comparison` record
 maps the numbered columns and rows to `edit_order` and `detail_order`.

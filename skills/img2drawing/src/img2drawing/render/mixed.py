@@ -111,10 +111,19 @@ def render_mixed_image(ir, *, background, scale, supersample, graphite, grade=No
         return canvas.resize((ir.width * scale, ir.height * scale), Image.Resampling.LANCZOS)
 
 
+def _ink_patch(mark, factor, hi_size, patch_cache):
+    def build():
+        return build_ink_patch(mark, factor=factor, hi_size=hi_size)
+
+    if patch_cache is None:
+        return build()
+    return patch_cache.get_or_build(("ink", factor, hi_size, mark.digest()), build)
+
+
 def _render_mixed_working(ir, *, background, scale, supersample, graphite, grade=None,
                           renderer_version=MIXED_MEDIA_CONTRACT.renderer_version,
-                          ordered_elements=None, budget=None):
-    from .pencil import _render_working_image, load_contact_profile, prepare_stroke, build_patch
+                          ordered_elements=None, budget=None, patch_cache=None):
+    from .pencil import _graphite_patch, _render_working_image, load_contact_profile
     if ir.media_contract != MIXED_HISTORY_CONTRACT:
         raise ValueError("mixed-media renderer requires an explicit mixed history")
     factor = validate_mixed_raster_budget(ir.width, ir.height, supersample, scale)
@@ -132,7 +141,7 @@ def _render_mixed_working(ir, *, background, scale, supersample, graphite, grade
                                      supersample=supersample, graphite=graphite, grade=grade,
                                      renderer_version=CONTACT_WIDTH_CONTRACT.renderer_version,
                                      ordered_elements=None if ordered_elements is None else ordered,
-                                     budget=budget)
+                                     budget=budget, patch_cache=patch_cache)
     hi_size = (ir.width * factor, ir.height * factor)
     for item in ink_elements:
         if isinstance(item.mark,Screentone) and renderer_version!=SCREENTONE_CONTRACT.renderer_version:
@@ -157,7 +166,7 @@ def _render_mixed_working(ir, *, background, scale, supersample, graphite, grade
         for i, item in enumerate(ordered):
             if isinstance(item, InkElement):
                 run.flush(canvas, (s for _, s in lifts[bisect_right(indices, i):]))
-                bounds, patch = build_ink_patch(item.mark, factor=factor, hi_size=hi_size)
+                bounds, patch = _ink_patch(item.mark, factor, hi_size, patch_cache)
                 with patch:
                     if _area(bounds):
                         budget.reserve(_area(bounds))
@@ -165,8 +174,8 @@ def _render_mixed_working(ir, *, background, scale, supersample, graphite, grade
             elif is_eraser(item):
                 run.lift(item)
             else:
-                bounds, patch = build_patch(prepare_stroke(item, grade, contact),
-                                            graphite=graphite, profile=contact, **kwargs)
+                bounds, patch = _graphite_patch(item, grade, contact, patch_cache,
+                                                graphite=graphite, **kwargs)
                 with patch:
                     run.deposit(bounds, patch)
         run.flush(canvas, ())

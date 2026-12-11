@@ -1,8 +1,8 @@
 # Value, edge, and graphite
 
-Read the whole at delivery size. Choose one mismatch, two nearby anchors and
-one relationship to protect, such as a thin light between two dark forms.
-Zoom in to locate its owner. Repair displaced geometry before changing value.
+Read the whole at delivery size. Where does a plane turn too early, a
+contact disappear or separate forms merge? Locate the change against nearby
+anchors. Check the underlying contours before altering the light.
 
 ## Value
 
@@ -26,13 +26,10 @@ When value obscures shape, repair shape first, then rebuild the value region.
 
 ## Local value continuity
 
-An area-average value or total coverage cannot show whether a turning plane has acquired
-unobserved alternating bright and dark bands. When the whole-form read suggests this problem,
-select an ordered chain of small visible patches along the same observed plane or clump.
-Keep the correspondence explicit, including independently selected subject and canvas boxes.
-Compare the direction and magnitude of adjacent changes. If an interior patch
-darkens because a contour entered it, resample inside the plane and check the
-contour separately. Preserve genuine highlights, shadow boundaries and occlusions.
+An average can hide alternating bright and dark bands. Choose an ordered
+chain of small visible patches along the same plane or clump. Select
+corresponding subject and canvas boxes independently. Compare the direction
+and size of adjacent changes. Keep interior samples clear of outlines.
 
 ```python
 from img2drawing.inspection import TonalPatch, inspect_tonal_patches
@@ -53,29 +50,33 @@ comparisons use `compare_tonal_patches(subject, drawing, paper, patches, output_
 it explicitly reports unverified external image provenance. Neither function certifies a
 likeness, assigns a correction, authorizes pixel copying, or issues an artistic PASS.
 
-On a smooth observed plane, reopen invented ribbon-like marks instead of darkening the
-whole region to reach a mean. Rebuild the underlying value family with explicitly authored
-light, controlled deposits and preserve actual soft turns. Use selective stronger contact
-only where an observed boundary warrants it; render and reassess both the local chain and
-whole form. Route material defects through the existing markmaking residual path only if
-correctly placed explicit strokes still fail the intended contact.
-
 ## Inspect a turning value family in two directions
 
-When a broad turning surface reads flat or tubular, inspect an across-form patch chain at a
-representative visible section and a separate along-form chain through successive visible
-sections. Choose corresponding patches yourself; include a light-facing plane, turn and
-shadow only where actually visible, and distinguish a contact shadow at an overlap from a
-soft form turn. Do not force a symmetric or fixed number of bands. Use the existing
-`inspect_tonal_patches` separately on each chain at the same before/after cursors. Check
-relative value order and unexpected reversals in both directions; also inspect the boundary
-ownership and whole-form read at the requested output scale. A smooth single chain or a
-stronger highlight does not compensate for a missing turn or an invented overlap.
+Across the form, compare the width of the lit face, the transition and
+the shadow. Along the form, follow where the light widens, tapers or
+breaks. For example, a highlight can be the right width over a curl's
+crest and still run straight through the lock that covers it.
 
-If the wide dark family fails, preview retirement and replacement of that family with
-explicit strokes of controlled width, density and pressure. Reserve the larger light plane
-first; add a local lift only for an observed narrow residual light. Do not repair a flat
-volume by adding more bright marks to its center.
+Choose separate patch chains for the two directions. Inspect them at the
+same cursors. Use fixed corresponding boxes across previews so a moving
+edge cannot carry the samples with it. If an edge crosses a box, look
+at the crop to distinguish a shift in position from a change in value.
+
+### Choose a local correction
+
+- **Wrong width.** A light plane spreads too far even though its center
+  looks right. Preview moving the neighboring halftone toward the crest.
+  Leave the center alone and check where the transition begins and ends.
+- **Wrong weight.** A correctly placed turn reads as a hard stripe.
+  Compare easing the broad contacts with retiring redundant overlap.
+  Protect any short dark accent where the forms actually touch.
+- **Wrong continuity.** A bright path joins unrelated planes. Preview
+  removing the bridge. Compare with a replacement whose visible sections
+  end and resume at the observed crossings. Keep any true reflected light.
+
+Read the unchanged page and the alternatives together. A softer transition
+that hides the overlap still needs work. If the same error survives every
+version, recheck the position and ownership of the edge.
 
 ## Keeping broad pencil marks light
 
@@ -122,27 +123,35 @@ reference and patch chains. Use stroke edit mappings (`edits`, `retire_ids`,
 `additions`, `erasures`) or a prepared `ElementEditProposal` per name. A single
 comparison can include both. See the [runnable mixed example](../api/layers-and-exchange.md#compare-tonal-edits).
 
-Use 1–4 alternatives, 1–8 chains, up to eight optional `TonalAreaPlan` objects
-and a fresh directory. Budget `(alternatives + 2) × width × height ×
-(output_scale × supersample)²` against `max_pixel_work` (default 100,000,000).
+Use 1–4 alternatives, up to eight optional `TonalAreaPlan` objects and a
+fresh directory. Supply 1–8 chains for measurements. For a
+[visual comparison](../review/residual-correction.md#compare-local-alternatives)
+alone, pass `chains=None` with `review_patches`. Check the work estimate
+`(alternatives + 2) × width × height × (output_scale × supersample)²`
+against `max_pixel_work` (default 100,000,000).
 The helper returns preview images, receipts, chain relations and area changes
 without ranking or applying edits. A lighter patch could also mean white ink
 covered a mark. Check the actual action and visible boundary.
 
-For a side-by-side sheet, optionally pass `review_patches` as a list or tuple
+For a side-by-side sheet, pass `review_patches` as a list or tuple
 of 1–4 distinctly labeled `TonalPatch` pairs. Use subject pixels and unscaled
 canvas coordinates. Let the detail boxes include neighboring forms while the
 measured patches stay inside each plane.
 
 Open `report["comparison"]["image"]`. Read the reference, unchanged page
 and previews across the top, then each detail row. Numbers follow `edit_order`
-and `detail_order` in the same record. Check exact edges in the native PNGs.
+and `detail_order` in the same record. If a broad stroke extends past the
+crop, use `report["proposals"][name]["changes"]["outside_details"]`
+to locate other changed pixels in the full output. Check those edges in
+the native PNGs. A count alone cannot tell whether a mark belongs there.
 The sheet includes the reference, so handle it with the same privacy as the subject.
 
-Compare the previews at page size. Keep the original if neither option helps.
-For stroke mappings, apply the chosen exact batch with the preview cursor,
-state and action digest guards. For prepared edits, pass the original proposal
-to `apply_element_edits`. Reinspect the full page after applying.
+Compare the previews at page size. Keep the original if no option helps.
+For stroke mappings, apply the exact batch with the preview cursor, state
+and action digest guards. Include `edits=()` in a mapping with only
+retirements, additions or lifts so it also works with `apply_stroke_edits`.
+For prepared edits, pass the original proposal to `apply_element_edits`.
+Reinspect the full page after applying.
 
 ### Compare a broad pencil family
 

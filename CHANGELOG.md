@@ -4,6 +4,13 @@ All notable public changes to `img2drawing` are documented here. Internal develo
 
 ## Unreleased — v1.7.0
 
+- Compare local alternatives visually with `chains=None` and explicit detail
+  patches. Check the actual span of the change and how much is outside the
+  chosen areas. Review overlapping forms and nearby contacts before committing.
+- Reuse identical ink and graphite deposits within mixed-media replays. Each
+  frame still follows layer order and the final verification uses a fresh render.
+- Sample paper texture only where a graphite lift touches the page.
+
 - Request a side-by-side page and up to four corresponding details from a tonal
   comparison via `review_patches`. The reference, current picture and proposed
   changes stay distinct. No extra drawing pass is needed for the sheet.

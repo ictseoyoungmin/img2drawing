@@ -28,6 +28,48 @@ Use [explicit open contour comparison](../observation/measuring-boundaries.md) o
 visible interval. Reopen placement when both ends drift together. Review local curvature when
 the endpoints agree but the middle swings away. Always re-read the surrounding form after editing.
 
+## Compare local alternatives
+
+Locate a relationship that changed the reading and a neighbor that must stay clear.
+Look at the whole image first. A useful comparison changes the explanation for a
+mark, such as moving a contour versus lifting its weight. Two decorative variations
+can leave the same underlying error intact.
+
+For a shape or contact, compare explicit alternatives without inventing a numeric
+chain. Here `s` is an observed session, `oid` names a current observation, and
+`choices` maps edit names to prepared element proposals or pencil edit dictionaries.
+Supply your own corresponding boxes in subject pixels and logical canvas coordinates.
+
+```python
+from img2drawing.authoring import inspect_tonal_proposals
+from img2drawing.inspection import TonalPatch
+
+detail = TonalPatch("turn", source_box, canvas_box)
+neighbor = TonalPatch("next edge", next_source_box, next_canvas_box)
+report = inspect_tonal_proposals(
+    s, choices, None, fresh_directory, observation_id=oid, reason=why,
+    review_patches=(detail, neighbor),
+)
+print(report["comparison"]["image"], report["comparison"]["edit_order"])
+for name, item in report["proposals"].items():
+    print(name, item["changes"]["outside_details"])
+```
+
+Read the page row, then the turn and the adjacent edge. Check changes outside
+both boxes on the full-size PNG. If a proposal loses a contact or closes an
+opening, preserve the base or revise the proposal. A large changed area can be
+intentional. An unchanged patch can mean a later mark obscures the edit.
+
+Apply only the choice you inspected. For pencil, use the identical observation
+and reason plus the preview cursor, state hash and action digest. For elements,
+keep the exact prepared receipt. Check the new inspection against the chosen
+preview and revisit the whole drawing. A detached image cannot finish a session.
+See the [pencil example](../description/value-edge-and-graphite.md#compare-a-broad-pencil-family)
+and [mixed example](../api/layers-and-exchange.md#compare-tonal-edits).
+For several observed graphite lifts, pass explicit paths, widths and new stroke IDs
+together in `erasures` to the same pencil preview and guarded apply. This records
+individual marks in a single commit and avoids a checkpoint write per lift.
+
 ## Scope
 
 Use a global correction when pose, mass, balance, scale, orientation, topology, depth propagation,

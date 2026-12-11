@@ -21,11 +21,12 @@ from PIL import Image
 
 from .._version import __version__
 from ..core.digest import sha256_file
-from ..render.artifact import action_log_sha256, render_history_at, rgb_sha256
+from ..render.artifact import _render_history_at, action_log_sha256, render_history_at, rgb_sha256
 from ..render.profile import RenderProfile, _DEFAULT_EVERY_N, _SAMPLING_MODES, _replay_sampling
 from .delta_pack import DeltaPackWriter, iter_frames, read_info
 from .frames import FastFrameSource, InkFrameSource, inspect_fast_path_eligibility
 from .gif import encode_gif, gif_final_frame_error, save_gif, save_gif_frames
+from .patch_cache import _MixedPatchCache
 
 REPLAY_EXPORT_SCHEMA = "img2drawing.replay_export.v2"
 BACKENDS = ("auto", "fast", "canonical")
@@ -120,23 +121,35 @@ def _export_canonical(history, profile: RenderProfile, output: Path, cursors: li
     frames: list[dict[str, Any]] = []
     frame_paths: list[Path] = []
     durations: list[int] = []
-    for index, cursor in enumerate(cursors):
-        path = frame_dir / f"frame_{index:04d}_cursor_{cursor:04d}.png"
-        artifact = render_history_at(history, cursor, path, profile)
-        duration = _canonical_duration_ms(history, cursor, final=index == len(cursors) - 1)
-        frames.append(_frame_record(
-            history, index, cursor,
-            duration_ms=duration,
-            file=path.relative_to(output).as_posix(),
-            png_sha256=artifact.png_sha256,
-            pixel_sha256=artifact.pixel_sha256,
-            pixel_hash_mode="RGBA",
-            drawing_state_hash=artifact.drawing_state_hash,
-        ))
-        frame_paths.append(path)
-        durations.append(duration)
-        if progress is not None:
-            progress({"phase": "render", "completed": index + 1, "total": len(cursors)})
+    cache = None
+    # Cursor zero is blank. Only mixed graphite/ink exports with at least
+    # two later samples can reuse a deposit between frames.
+    if profile.is_mixed_media and len(cursors) > 2:
+        kinds = {item.action for item in history.actions[:history.cursor]}
+        if {"stroke.add", "ink.add"} <= kinds and not any(
+                kind.startswith(("document.", "layer.")) for kind in kinds):
+            cache = _MixedPatchCache()
+    try:
+        for index, cursor in enumerate(cursors):
+            path = frame_dir / f"frame_{index:04d}_cursor_{cursor:04d}.png"
+            artifact = _render_history_at(history, cursor, path, profile, patch_cache=cache)
+            duration = _canonical_duration_ms(history, cursor, final=index == len(cursors) - 1)
+            frames.append(_frame_record(
+                history, index, cursor,
+                duration_ms=duration,
+                file=path.relative_to(output).as_posix(),
+                png_sha256=artifact.png_sha256,
+                pixel_sha256=artifact.pixel_sha256,
+                pixel_hash_mode="RGBA",
+                drawing_state_hash=artifact.drawing_state_hash,
+            ))
+            frame_paths.append(path)
+            durations.append(duration)
+            if progress is not None:
+                progress({"phase": "render", "completed": index + 1, "total": len(cursors)})
+    finally:
+        if cache is not None:
+            cache.clear()
     gif_path = output / "timelapse.gif"
     if progress is not None:
         progress({"phase": "encode", "completed": 0, "total": 1})
